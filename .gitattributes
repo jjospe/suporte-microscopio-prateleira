@@ -1,0 +1,4 @@
+*.stl    binary
+*.FCStd  binary
+*.step   -diff linguist-generated
+*.png    binary

@@ -1,0 +1,17 @@
+PERFIL 1 — MÁXIMO (peças que seguram o peso pela rosca)
+
+Peças: pino e tampa do pino (ABS branco)
+
+  Wall loops ............... 6   (com bico 0,4 a peça fica praticamente maciça)
+  Top shell layers ......... 5
+  Bottom shell layers ...... 5
+  Sparse infill density .... 40%
+  Sparse infill pattern .... Gyroid
+  Altura de camada ......... 0,20 mm ou menos (a rosca sai melhor com 0,16)
+  Suporte .................. não precisa
+  Brim ..................... 5 mm no pino (peça alta e fina)
+
+Os STLs já vêm na posição certa: pino com a cabeça na mesa, tampa com a aba na mesa.
+A rosca fica em pé, que é como ela sai bem feita. Nas duas peças o peso puxa ao longo do eixo, que é
+a direção mais fraca (separa camadas): impressora fechada, ventoinha da peça no mínimo.
+Depois de montar, puxe o microscópio para baixo com a mão e confira a rosca antes de confiar.

@@ -1,0 +1,15 @@
+PERFIL 3 — NORMAL (peças de mão, sem carga)
+
+Peças: manípulo esquerdo do pinhão, manípulo do anel, bucha 50→30 (ABS branco)
+
+  Wall loops ............... 3
+  Top shell layers ......... 4–5
+  Bottom shell layers ...... 3–4
+  Sparse infill density .... 15–20%
+  Sparse infill pattern .... o seu padrão
+  Altura de camada ......... 0,20 mm
+  Suporte .................. não precisa
+  Brim ..................... não precisa (o manípulo do anel é pequeno: brim ajuda se soltar)
+
+Os STLs já vêm na posição certa: manípulo esquerdo em pé, manípulo do anel deitado, bucha com a aba
+na mesa. A bucha tem folga para ABS: furo Ø30,5 para a lente e Ø50,2 por fora.

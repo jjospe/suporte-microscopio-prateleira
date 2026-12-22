@@ -1,0 +1,292 @@
+# -*- coding: utf-8 -*-
+# Grampo em C para prender o suporte de microscópio (Ujang Karnadi, VESA tipo A v2) na prateleira.
+#
+# Remix de "Adjustable Digital Microscope holder for vesa mount" — Ujang Karnadi (Printables 1296491),
+# licença CC BY-NC 4.0. O nó da articulação (onde passa o pino Ø24,8) é recortado exatamente da placa
+# VESA original; o resto (alma, abas e nervuras) é novo.
+#
+# Articulação INVERTIDA em relação ao original: o nó do grampo fica EM CIMA e a caixa do pinhão fica
+# pendurada embaixo dele, no mesmo pino e com a mesma tampa (a pilha de 105 mm do pino não muda).
+# Assim o grampo fica curto e rente à tábua, e o microscópio continua baixo.
+#
+# A altura é calculada sozinha: com a cremalheira toda em cima (lente no ponto mais alto, posição de
+# trabalho normal), o topo da câmera fica em "camera_acima_tabua" em relação ao topo da tábua.
+# Girando o pinhão, a lente desce até 2 × "curso_cremalheira" para chegar mais perto da placa.
+#
+# Peças novas:
+#  1. Grampo_Prateleira: perfil em C parafusado em cima e embaixo da tábua, com o nó da articulação.
+#  2. Bucha_50_30: bucha partida que reduz o anel de Ø50 para a lente de Ø30.
+# O resto é do original: pino, tampa, caixa do pinhão (vesa-bracket-body-adapter), cremalheira,
+# pinhão, manípulos e anel.
+#
+# Como usar: execute o macro; edite a planilha "Parametros" e execute de novo.
+#
+# Eixos (os mesmos do CAD original): Z para cima; a lente fica em X=0, Y=0; o pino da articulação
+# fica em Y≈158; a prateleira fica em +Y (atrás). Unidades em mm.
+
+import os
+import FreeCAD as App
+import Part
+
+DOC_NAME = "Suporte_Microscopio_Prateleira"
+try:
+    AQUI = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    AQUI = os.getcwd()
+# STEP do autor (VESA tipo A v2): procura em "original/" ao lado do macro, ou na pasta baixada do Printables.
+_STEP_NOME = "microscope-holder-vesa-mount-type-a-v2.step"
+_CANDIDATOS = [os.path.join(AQUI, "original", _STEP_NOME),
+               os.path.join(AQUI, "..", "adjustable-digital-microscope-holder-for-vesa-mount_vesa-type-a-v2-model_files",
+                            _STEP_NOME)]
+STEP_VESA = next((p for p in _CANDIDATOS if os.path.exists(p)), _CANDIDATOS[0])
+
+# Geometria fixa do original (medida no STEP)
+EIXO_X, EIXO_Y = -0.2, 157.98      # eixo do pino na placa VESA
+NO_Z0, NO_Z1 = -85.0, -32.5        # nó da placa VESA no original (abaixo da caixa)
+CAIXA_TOPO = 20.0                  # topo do nó da caixa do pinhão
+PILHA = 105.0                      # comprimento da pilha caixa + nó (pino)
+INV = CAIXA_TOPO - NO_Z0           # 105: quanto o nó sobe para ficar em cima da caixa
+PINO_SOBE = CAIXA_TOPO - NO_Z1     # 52,5: quanto pino e tampa sobem
+ANEL_D = 50.5                      # furo do anel da lente
+ANEL_TOPO = 20.8                   # topo do anel com a cremalheira na posição do CAD
+
+DEFAULTS = [
+    # bancada e prateleira (medidas)
+    ("espessura_prateleira", 18.6, "Espessura da tábua na borda da frente (paquímetro: 18,60)"),
+    ("distancia_bancada", 400.0, "Da bancada até a face de baixo da prateleira (medida: 40 cm)"),
+    ("folga_prateleira", 0.6, "Folga entre as abas e a tábua"),
+    # microscópio (medidas)
+    ("lente_altura", 105.0, "Comprimento da lente (medido)"),
+    ("conjunto_altura", 148.0, "Lente + câmera montadas (medido)"),
+    ("camera_lado", 40.0, "Largura da câmera (só para a referência visual)"),
+    ("curso_cremalheira", 45.0, "Meio curso útil da cremalheira (≈9 cm no total, medido no CAD)"),
+    ("camera_acima_tabua", 80.0, "Topo da câmera acima do topo da tábua com a lente no ponto mais alto (sobe a faixa da lente)"),
+    # grampo
+    ("frente_alma", 183.0, "Posição da face da frente da alma (original: 182,84)"),
+    ("espessura_alma", 8.0, "Espessura da alma (parte que encosta na frente da tábua)"),
+    ("largura_grampo", 80.0, "Largura do grampo ao longo da prateleira"),
+    ("profundidade_abas", 55.0, "Quanto as abas entram por cima e por baixo da tábua"),
+    ("espessura_abas", 7.0, "Espessura das abas de cima e de baixo"),
+    ("espessura_nervuras", 6.0, "Espessura das nervuras sob a aba de baixo"),
+    ("parafuso_furo", 4.5, "Furo para parafuso de madeira 4,0 mm"),
+    ("parafuso_cabeca", 9.0, "Diâmetro do escareado (cabeça chata 90°)"),
+    ("parafuso_x", 20.0, "Distância do centro até cada parafuso"),
+    ("parafuso_recuo", 17.0, "Parafusos de cima: distância da ponta da aba"),
+    ("parafuso_inf_frente", 15.0, "Parafusos de baixo: distância da frente da tábua (desencontrados dos de cima)"),
+    # bucha
+    ("lente_d", 30.0, "Diâmetro da lente onde o anel aperta"),
+    ("folga_lente", 0.5, "Folga da lente dentro da bucha (ABS: furo sai menor)"),
+    ("folga_anel", 0.3, "Folga da bucha dentro do anel Ø50,5 (ABS)"),
+    ("bucha_altura", 20.0, "Altura da bucha (altura do anel)"),
+    ("bucha_aba", 2.0, "Aba de apoio em cima do anel"),
+    ("bucha_rasgo", 2.0, "Largura do rasgo que deixa a bucha fechar"),
+]
+
+
+def get_doc():
+    try:
+        return App.getDocument(DOC_NAME)
+    except NameError:
+        return App.newDocument(DOC_NAME)
+
+
+def get_params(doc):
+    """Lê a planilha; recria-a (mantendo os valores já editados) se faltar algum parâmetro."""
+    sh = doc.getObject("Parametros")
+    old = {}
+    if sh is not None:
+        for k, v, d in DEFAULTS:
+            try:
+                old[k] = float(sh.get(k))
+            except Exception:
+                pass
+        if len(old) == len(DEFAULTS):
+            return old
+        doc.removeObject(sh.Name)
+    sh = doc.addObject("Spreadsheet::Sheet", "Parametros")
+    sh.set("A1", "Parâmetro"); sh.set("B1", "Valor"); sh.set("C1", "Descrição")
+    for i, (k, v, d) in enumerate(DEFAULTS, start=2):
+        sh.set("A%d" % i, k); sh.set("B%d" % i, str(old.get(k, v))); sh.set("C%d" % i, d)
+        sh.setAlias("B%d" % i, k)
+    doc.recompute()
+    return {k: old.get(k, v) for k, v, d in DEFAULTS}
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, App.Vector(x0, y0, z0))
+
+
+def prism_yz(pts, x0, length):
+    w = Part.makePolygon([App.Vector(x0, y, z) for (y, z) in pts] + [App.Vector(x0, pts[0][0], pts[0][1])])
+    return Part.Face(w).extrude(App.Vector(length, 0, 0))
+
+
+def screw_hole(x, y, z_face, depth, d, dk, up):
+    """Furo passante com escareado 90° na face z_face (up=True: cabeça por cima)."""
+    s = 1 if up else -1
+    zb = z_face - s * depth
+    hole = Part.makeCylinder(d / 2, depth + 2, App.Vector(x, y, min(zb, z_face) - 1))
+    h = (dk - d) / 2
+    cone = Part.makeCone(d / 2, dk / 2, h, App.Vector(x, y, z_face - s * h), App.Vector(0, 0, s))
+    cap = Part.makeCylinder(dk / 2, 2, App.Vector(x, y, z_face if up else z_face - 2))
+    return hole.fuse(cone).fuse(cap)
+
+
+def original_plate():
+    comp = Part.read(STEP_VESA)
+    for so in comp.Solids:
+        b = so.BoundBox
+        if abs(b.XLength - 120) < 1 and abs(b.ZLength - 120) < 1 and 40 < b.YLength < 55:
+            return so
+    raise RuntimeError("Não achei a placa VESA no STEP")
+
+
+def heights(P):
+    """Alturas no sistema do CAD original (Z da caixa do pinhão fixo)."""
+    cam_base_cad = ANEL_TOPO + P["bucha_aba"]                      # câmera apoiada na aba da bucha
+    cam_topo_alto = cam_base_cad + P["curso_cremalheira"] + (P["conjunto_altura"] - P["lente_altura"])
+    z_st = cam_topo_alto - P["camera_acima_tabua"]                 # topo da tábua
+    z_sb = z_st - P["espessura_prateleira"]                        # face de baixo da tábua
+    z_banc = z_sb - P["distancia_bancada"]
+    lente_baixo_alto = cam_topo_alto - P["conjunto_altura"]        # ponta da lente, cremalheira em cima
+    lente_baixo_baixo = lente_baixo_alto - 2 * P["curso_cremalheira"]
+    return dict(z_st=z_st, z_sb=z_sb, z_banc=z_banc, cam_topo_alto=cam_topo_alto,
+                lente_alto=lente_baixo_alto, lente_baixo=lente_baixo_baixo)
+
+
+def build(P, plate, H):
+    W = P["largura_grampo"]; tw = P["espessura_alma"]; tf = P["espessura_abas"]; tr = P["espessura_nervuras"]
+    D = P["profundidade_abas"]; fol = P["folga_prateleira"]
+    yw0 = P["frente_alma"]; yf = yw0 + tw                    # yf = face da frente da tábua
+    z_st, z_sb = H["z_st"], H["z_sb"]
+    z_af = z_sb - fol                                        # topo da aba de baixo
+    x0, x1 = EIXO_X - W / 2, EIXO_X + W / 2
+    kz0, kz1 = NO_Z0 + INV, NO_Z1 + INV                      # nó em cima da caixa: 20 a 72,5
+
+    # Nó da articulação: recorte exato da placa original, subido para cima da caixa do pinhão
+    no = plate.common(box(EIXO_X - 22, EIXO_X + 22, EIXO_Y - 25, yw0 + 1, NO_Z0, NO_Z1))
+    no.translate(App.Vector(0, 0, INV))
+
+    # A alma cobre o nó inteiro e a tábua (o nó pode ficar abaixo, ao lado ou acima da tábua)
+    z_alma0 = min(kz0, z_af - tf)
+    z_alma1 = max(kz1, z_st + tf)
+    alma = box(x0, x1, yw0, yf, z_alma0, z_alma1)
+    aba_sup = box(x0, x1, yw0, yf + D, z_st, z_st + tf)
+    aba_inf = box(x0, x1, yw0, yf + D, z_af - tf, z_af)
+    nerv = []
+    xs_nerv = (x0, EIXO_X - tr / 2, x1 - tr)            # entre os parafusos, sem atrapalhar a chave
+    # Nervuras sob a aba de baixo, se a alma desce abaixo da tábua
+    if z_af - tf - z_alma0 > 10:
+        z_nerv = max(z_alma0 + 8, z_af - tf - 1.2 * D)
+        tri = [(yf - 0.5, z_af - tf + 0.5), (yf + D, z_af - tf + 0.5), (yf - 0.5, z_nerv)]
+        nerv += [prism_yz(tri, x, tr) for x in xs_nerv]
+    # Nervuras sobre a aba de cima, se a alma sobe acima da tábua (apoiam no topo da tábua)
+    if z_alma1 - (z_st + tf) > 10:
+        z_nerv = min(z_alma1 - 8, z_st + tf + 1.2 * D)
+        tri = [(yf - 0.5, z_st + tf - 0.5), (yf + D, z_st + tf - 0.5), (yf - 0.5, z_nerv)]
+        nerv += [prism_yz(tri, x, tr) for x in xs_nerv]
+
+    g = no.fuse([alma, aba_sup, aba_inf] + nerv).removeSplitter()
+
+    # Parafusos de madeira: 2 em cima (cabeça por cima) e 2 embaixo (cabeça por baixo), desencontrados
+    # para não se cruzarem dentro da tábua
+    ys_sup = yf + D - P["parafuso_recuo"]
+    ys_inf = yf + P["parafuso_inf_frente"]
+    for sx in (-1, 1):
+        x = EIXO_X + sx * P["parafuso_x"]
+        g = g.cut(screw_hole(x, ys_sup, z_st + tf, tf, P["parafuso_furo"], P["parafuso_cabeca"], True))
+        g = g.cut(screw_hole(x, ys_inf, z_af - tf, tf, P["parafuso_furo"], P["parafuso_cabeca"], False))
+    g = g.cut(Part.makeCylinder(25.2 / 2, kz1 - kz0 + 2, App.Vector(EIXO_X, EIXO_Y, kz0 - 1)))
+
+    # Bucha 50 -> 30, partida, com aba de apoio em cima do anel (anel do original em X=0, Y=0)
+    ri = (P["lente_d"] + P["folga_lente"]) / 2
+    ro = (ANEL_D - P["folga_anel"]) / 2
+    h = P["bucha_altura"]; a = P["bucha_aba"]
+    z0 = ANEL_TOPO - h
+    bucha = Part.makeCylinder(ro, h, App.Vector(0, 0, z0)).fuse(
+        Part.makeCylinder(ro + 3, a, App.Vector(0, 0, ANEL_TOPO)))
+    bucha = bucha.cut(Part.makeCylinder(ri, h + a + 2, App.Vector(0, 0, z0 - 1)))
+    rasgo = box(-P["bucha_rasgo"] / 2, P["bucha_rasgo"] / 2, -ro - 4, 0, z0 - 1, ANEL_TOPO + a + 1)
+    bucha = bucha.cut(rasgo).removeSplitter()
+    return g, bucha, yf
+
+
+def show(doc, name, label, shape, color, transp=0):
+    o = doc.getObject(name)
+    if o is None:
+        o = doc.addObject("Part::Feature", name)
+    o.Label = label; o.Shape = shape
+    if App.GuiUp:
+        o.ViewObject.ShapeColor = color
+        o.ViewObject.Transparency = transp
+    return o
+
+
+def global_shape(doc, name):
+    o = doc.getObject(name)
+    if o is None:
+        return None
+    s = o.Shape.copy(); s.Placement = o.getGlobalPlacement()
+    return s
+
+
+def references(doc, P, H, yf):
+    """Referências só para visualizar (não imprimir)."""
+    show(doc, "Ref_Prateleira", "Ref_Prateleira (não imprimir)",
+         box(-300, 300, yf, yf + 250, H["z_sb"], H["z_st"]), (0.8, 0.6, 0.35), 60)
+    show(doc, "Ref_Bancada", "Ref_Bancada (não imprimir)",
+         box(-300, 300, -200, yf + 300, H["z_banc"] - 20, H["z_banc"]), (0.75, 0.55, 0.3), 30)
+    c = P["camera_lado"]
+    for nome, lb, tr in (("Ref_Lente_Camera_alto", H["lente_alto"], 0),
+                         ("Ref_Lente_Camera_baixo", H["lente_baixo"], 75)):
+        lente = Part.makeCylinder(P["lente_d"] / 2, P["lente_altura"], App.Vector(0, 0, lb))
+        cam_z0 = lb + P["conjunto_altura"] - 40.0
+        cam = box(-c / 2, c / 2, -c / 2, c / 2, cam_z0, lb + P["conjunto_altura"])
+        show(doc, nome, nome + " (não imprimir)", lente.fuse(cam), (0.2, 0.25, 0.3), tr)
+    # Pino e tampa do original na nova posição (subidos 52,5 mm)
+    for orig, nome in (("Part__Feature009", "Ref_Pino"), ("Part__Feature010", "Ref_Tampa")):
+        s = global_shape(doc, orig)
+        if s is not None:
+            s.translate(App.Vector(0, 0, PINO_SOBE))
+            show(doc, nome, nome + " (original, nova posição)", s,
+                 (0.2, 0.4, 0.9) if nome == "Ref_Pino" else (0.9, 0.6, 0.1))
+    # Anel + cremalheira + manípulo do anel com a cremalheira toda em cima
+    partes = [global_shape(doc, n) for n in ("Part__Feature018", "Part__Feature017", "Part__Feature024")]
+    partes = [p for p in partes if p is not None]
+    if partes:
+        s = Part.makeCompound(partes); s.translate(App.Vector(0, 0, P["curso_cremalheira"]))
+        show(doc, "Ref_Anel_Cremalheira_alto", "Ref_Anel_Cremalheira_alto (original)", s, (0.6, 0.62, 0.65))
+    if App.GuiUp:
+        for n in ("Part__Feature009", "Part__Feature010", "Part__Feature012", "Lens_Mount", "Rack",
+                  "Part__Feature", "Part__Feature001", "Part__Feature002", "Part__Feature003",
+                  "Part__Feature004", "Part__Feature005", "Part__Feature006", "Part__Feature007",
+                  "Part__Feature008"):
+            o = doc.getObject(n)
+            if o is not None:
+                o.Visibility = False
+        b = doc.getObject("Bucha_50_30")
+        if b is not None:
+            b.Placement = App.Placement(App.Vector(0, 0, P["curso_cremalheira"]), App.Rotation())
+
+
+def main():
+    doc = get_doc()
+    P = get_params(doc)
+    H = heights(P)
+    g, bucha, yf = build(P, original_plate(), H)
+    show(doc, "Grampo_Prateleira", "Grampo_Prateleira", g, (0.18, 0.45, 0.85))
+    show(doc, "Bucha_50_30", "Bucha_50_30", bucha, (0.95, 0.75, 0.1))
+    references(doc, P, H, yf)
+    doc.recompute()
+    b = g.BoundBox
+    print("Grampo: %.1f cm3, sólidos=%d, válido=%s, %.1f x %.1f x %.1f mm (alt.)"
+          % (g.Volume / 1000, len(g.Solids), g.isValid(), b.XLength, b.YLength, b.ZLength))
+    print("Bucha: %.1f cm3, válido=%s" % (bucha.Volume / 1000, bucha.isValid()))
+    zb = H["z_banc"]
+    print("Ponta da lente acima da bancada: %.0f mm (cremalheira em cima) a %.0f mm (embaixo)"
+          % (H["lente_alto"] - zb, H["lente_baixo"] - zb))
+    print("Topo da câmera, lente no alto: %.0f mm em relação ao topo da tábua" % (H["cam_topo_alto"] - H["z_st"]))
+    print("Lente a %.0f mm da frente da tábua" % yf)
+
+
+main()

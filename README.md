@@ -1,0 +1,140 @@
+# Suporte fixo de microscópio digital para prateleira
+
+![Suporte montado na prateleira, em verde-água e branco](imagens/hero.png)
+
+Suporte rígido para microscópio digital USB com lente de Ø30 mm, preso na borda de uma prateleira acima da
+bancada. Ele substitui o braço articulado do kit, que é bambo e ocupa espaço. O microscópio fica parado no
+meio da bancada, e quem se mexe é a placa.
+
+- **Grampo em C parafusado** na tábua, por cima e por baixo, sem furar a frente.
+- **Foco por pinhão e cremalheira**, com ~9 cm de curso.
+- **Lente alta por padrão** (~35 cm da bancada) para sobrar espaço para o ferro de solda e o soprador.
+  Quando precisa chegar perto, é só girar o pinhão e descer até ~26 cm.
+- **Gira ±90°** no pino para sair da frente quando não está em uso.
+- **Paramétrico** no FreeCAD: mude a espessura da tábua ou a altura da lente e gere de novo.
+
+> **Remix** do projeto de **Ujang Karnadi** ([Printables 1296491](https://www.printables.com/model/1296491)): o mecanismo de
+> pinhão, cremalheira, anel e articulação é dele. O que é novo aqui: o grampo de prateleira com a
+> articulação invertida, a bucha 50→30 e a organização das peças por perfil de impressão.
+
+## Alturas
+
+<img src="imagens/lateral_alturas.png" alt="Vista lateral com as alturas da lente" width="560">
+
+| Medida | Valor |
+|---|---|
+| Espessura da tábua | 18,6 mm |
+| Bancada até a face de baixo da prateleira | 40 cm |
+| Lente / lente + câmera | Ø30 × 105 mm / 148 mm |
+| Ponta da lente acima da bancada | **~35 cm** (cremalheira em cima) a **~26 cm** (embaixo) |
+| Topo da câmera, lente no ponto mais alto | 8 cm acima do topo da tábua |
+| Centro da lente | 19 cm à frente da borda da tábua |
+
+Se a sua prateleira ou o seu microscópio forem diferentes, veja [Para adaptar](#para-adaptar).
+
+## Peças
+
+São 10 peças, 1 de cada. Elas ficam em [`imprimir/`](imprimir), separadas pelo perfil de resistência.
+Cada pasta tem um `CONFIGURACAO.txt` com os ajustes do fatiador, e todos os STLs **já vêm na posição de
+impressão**. O nome do arquivo começa com a cor.
+
+![Peças separadas por perfil de impressão](imagens/pecas_por_perfil.png)
+
+| Pasta | Perfil | Peças |
+|---|---|---|
+| [`1_maximo__6_paredes_40pct`](imprimir/1_maximo__6_paredes_40pct) | 6 paredes, 40% gyroid | pino, tampa do pino |
+| [`2_estrutural__4_paredes_30pct`](imprimir/2_estrutural__4_paredes_30pct) | 4 paredes, 30% gyroid | grampo, caixa do pinhão, anel da lente, cremalheira, manípulo direito do pinhão |
+| [`3_normal__3_paredes_20pct`](imprimir/3_normal__3_paredes_20pct) | 3 paredes, 15–20% | manípulo esquerdo do pinhão, manípulo do anel, bucha 50→30 |
+
+**Por que três perfis:**
+- **Pino e tampa** seguram o peso pela rosca. Como a articulação é invertida, o peso puxa ao longo do eixo,
+  que é a direção que separa as camadas, por isso elas saem quase maciças.
+- **Estruturais** carregam o microscópio, levam o aperto ou têm dentes.
+- **Normais** são só para pegar com a mão.
+
+### Material e cores
+
+<img src="imagens/cores_verde_agua_branco.png" alt="Combinação verde-água e branco" width="720">
+
+- **ASA verde-água** (~230–245 g): grampo, caixa do pinhão, anel da lente.
+- **ABS branco** (~120–130 g): todo o resto.
+
+ABS, ASA ou PETG servem. **PLA não**: ele amolece por volta de 55–60 °C, e o suporte fica perto do ferro e
+do ar quente.
+
+### Dicas de impressão
+
+- Use a impressora **fechada**, a ventoinha da peça desligada ou no mínimo, e a mesa a ~90–100 °C.
+- Coloque **brim** de 5–8 mm no grampo, na caixa e no anel, e de 5 mm no pino.
+- **Grampo**: precisa de suporte embaixo do nó da articulação e de duas nervuras. Bloqueie o suporte
+  dentro do furo do pino. Se o topo do furo cair um pouco, passe uma lixa.
+- **Cremalheira**: imprima com camada de 0,12–0,16 mm para os dentes saírem lisos.
+- **Pino e tampa**: use camada de 0,2 mm ou menos para a rosca.
+- As folgas já foram pensadas para ABS e ASA: o furo da lente na bucha tem Ø30,5 e a parte de fora, Ø50,2.
+
+## Ferragens
+
+| Item | Qtd. | Onde |
+|---|---|---|
+| Parafuso de madeira cabeça chata 4,0 × 16 mm | 4 | grampo na tábua (2 por cima, 2 por baixo) |
+| Parafuso Allen M3 × 10 mm | 3 | anel da lente na cremalheira |
+| Inserto M3 de encaixe a quente (≈ Ø4,4 × 5,9 mm) | 3 | dentro da cremalheira |
+| Parafuso M4 × 20 mm, Allen ou sextavado | 1 | colado dentro do manípulo do anel |
+
+O M4 × 16 é curto demais e não alcança a bucha. Os parafusos de madeira de cima e os de baixo ficam
+desencontrados para não se cruzarem dentro da tábua.
+
+## Montagem
+
+1. **Cremalheira e anel**: coloque os 3 insertos M3 na cremalheira com o ferro e prenda o anel com os
+   3 parafusos M3 × 10.
+2. **Manípulo do anel**: cole o M4 × 20 dentro do manípulo e rosqueie no anel.
+3. **Pinhão**: passe a cremalheira pelo canal da caixa do pinhão e encaixe os dois manípulos pelo furo
+   lateral da caixa, um de cada lado.
+4. **Grampo na prateleira**: encaixe na borda, longe das mãos-francesas, faça furos-guia de 2,5–3 mm e
+   aperte os 4 parafusos.
+5. **Articulação invertida**: a caixa do pinhão fica **embaixo** do nó do grampo. Passe o pino **por cima**,
+   atravessando o grampo e depois a caixa, e rosqueie a tampa **por baixo**. Apertar a tampa trava o giro.
+6. **Microscópio**: com o manípulo do anel **solto**, coloque a bucha no anel com a aba para cima, passe a
+   lente por dentro, apoie a câmera na aba e aperte o manípulo.
+7. **Uso**: deixe a cremalheira toda em cima para trabalhar com espaço e desça a lente com o pinhão quando
+   precisar de mais aumento.
+
+> ⚠️ **Teste antes de confiar.** O peso do microscópio passa pela rosca impressa da tampa. A carga é
+> pequena, mas nenhum teste de carga foi feito. Depois de montar, puxe o conjunto para baixo com a mão e
+> confira a rosca antes de deixar o microscópio pendurado sobre a bancada.
+
+## Para adaptar
+
+Tudo fica em [`cad/`](cad):
+
+| Arquivo | O que é |
+|---|---|
+| `Grampo_Microscopio.FCMacro` | macro paramétrico que gera o grampo e a bucha |
+| `Suporte_Microscopio_Prateleira.FCStd` | montagem completa com referências (tábua, bancada, lente e câmera) |
+| `step/` | grampo e bucha em STEP, para editar em outro CAD |
+| `original/` | STEP do autor (VESA tipo A v2), de onde o macro recorta o nó da articulação |
+
+Abra o macro no FreeCAD 1.x e rode. Ele cria a planilha **Parametros**. Edite os valores e rode de novo.
+Os principais:
+
+| Parâmetro | Padrão | Para que serve |
+|---|---|---|
+| `espessura_prateleira` | 18,6 | espessura da tábua (mm) |
+| `folga_prateleira` | 0,6 | folga do C em volta da tábua |
+| `camera_acima_tabua` | 80 | sobe ou desce toda a faixa de altura da lente |
+| `distancia_bancada` | 400 | bancada até a face de baixo da prateleira |
+| `lente_d` / `folga_lente` | 30 / 0,5 | diâmetro da lente e folga dentro da bucha |
+| `largura_grampo` / `profundidade_abas` | 80 / 55 | tamanho do grampo |
+| `parafuso_furo` / `parafuso_cabeca` | 4,5 / 9 | furo e escareado dos parafusos de madeira |
+
+Depois de mudar, exporte o grampo e a bucha em STL e vire as peças na posição de impressão.
+
+## Créditos e licença
+
+- Projeto original: **Ujang Karnadi**, *Adjustable digital microscope holder bracket*
+  ([Printables 1293646](https://www.printables.com/model/1293646)) e *Adjustable Digital Microscope holder
+  for vesa mount* ([Printables 1296491](https://www.printables.com/model/1296491)).
+- Este remix segue a mesma licença:
+  **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br)**. Pode copiar, imprimir e
+  modificar, desde que dê o crédito e **não use comercialmente**. Veja [LICENSE](LICENSE).

@@ -1,0 +1,24 @@
+PERFIL 2 — ESTRUTURAL (peças que carregam o microscópio ou levam esforço)
+
+Peças: grampo, caixa do pinhão, anel da lente (ASA verde-água);
+       cremalheira, manípulo direito do pinhão (ABS branco)
+
+  Wall loops ............... 4
+  Top shell layers ......... 5
+  Bottom shell layers ...... 5
+  Sparse infill density .... 30%
+  Sparse infill pattern .... Gyroid (ou Cubic)
+  Material ............... ASA verde-água: perfil de ASA do filamento; branco: perfil de ABS
+  Altura de camada ......... 0,20 mm
+                             cremalheira: 0,12–0,16 mm (os dentes ficam para cima e saem mais lisos)
+  Suporte .................. só o grampo precisa (embaixo da articulação e de 2 nervuras);
+                             não deixe suporte dentro do furo do pino: use um bloqueador ali.
+                             Caixa e anel têm poucas faces no ar; confira no fatiador.
+  Brim ..................... 5–8 mm no grampo, na caixa e no anel (ABS empena)
+
+Os STLs já vêm na posição certa:
+  grampo deitado de lado; caixa e anel de cabeça para baixo (furo do pino, canal da cremalheira e
+  furo do anel saem na vertical, redondos); cremalheira deitada de costas, dentes para cima (os furos
+  dos insertos ficam na face da mesa); manípulo direito em pé, com a engrenagem para cima.
+
+Verde-água previsto: grampo ~100 g (com suporte) + caixa ~75 g + anel ~55 g ≈ 230–245 g.
