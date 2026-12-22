@@ -67,7 +67,7 @@ DEFAULTS = [
     ("largura_grampo", 80.0, "Largura do grampo ao longo da prateleira"),
     ("profundidade_abas", 55.0, "Quanto as abas entram por cima e por baixo da tábua"),
     ("espessura_abas", 7.0, "Espessura das abas de cima e de baixo"),
-    ("espessura_nervuras", 6.0, "Espessura das nervuras sob a aba de baixo"),
+    ("reforco_45", 25.0, "Lado do reforço contínuo em 45° entre a alma e as abas (imprime sem suporte)"),
     ("parafuso_furo", 4.5, "Furo para parafuso de madeira 4,0 mm"),
     ("parafuso_cabeca", 9.0, "Diâmetro do escareado (cabeça chata 90°)"),
     ("parafuso_x", 20.0, "Distância do centro até cada parafuso"),
@@ -155,7 +155,7 @@ def heights(P):
 
 
 def build(P, plate, H):
-    W = P["largura_grampo"]; tw = P["espessura_alma"]; tf = P["espessura_abas"]; tr = P["espessura_nervuras"]
+    W = P["largura_grampo"]; tw = P["espessura_alma"]; tf = P["espessura_abas"]; L = P["reforco_45"]
     D = P["profundidade_abas"]; fol = P["folga_prateleira"]
     yw0 = P["frente_alma"]; yf = yw0 + tw                    # yf = face da frente da tábua
     z_st, z_sb = H["z_st"], H["z_sb"]
@@ -173,18 +173,18 @@ def build(P, plate, H):
     alma = box(x0, x1, yw0, yf, z_alma0, z_alma1)
     aba_sup = box(x0, x1, yw0, yf + D, z_st, z_st + tf)
     aba_inf = box(x0, x1, yw0, yf + D, z_af - tf, z_af)
+    # Reforço contínuo em 45° no canto entre a alma e a aba, na largura toda do grampo. O grampo imprime
+    # deitado de lado (largura na vertical), então o reforço sobe reto, camada sobre camada, sem suporte.
+    # (As nervuras triangulares da versão anterior ficavam horizontais na impressão e pediam suporte alto.)
     nerv = []
-    xs_nerv = (x0, EIXO_X - tr / 2, x1 - tr)            # entre os parafusos, sem atrapalhar a chave
-    # Nervuras sob a aba de baixo, se a alma desce abaixo da tábua
-    if z_af - tf - z_alma0 > 10:
-        z_nerv = max(z_alma0 + 8, z_af - tf - 1.2 * D)
-        tri = [(yf - 0.5, z_af - tf + 0.5), (yf + D, z_af - tf + 0.5), (yf - 0.5, z_nerv)]
-        nerv += [prism_yz(tri, x, tr) for x in xs_nerv]
-    # Nervuras sobre a aba de cima, se a alma sobe acima da tábua (apoiam no topo da tábua)
-    if z_alma1 - (z_st + tf) > 10:
-        z_nerv = min(z_alma1 - 8, z_st + tf + 1.2 * D)
-        tri = [(yf - 0.5, z_st + tf - 0.5), (yf + D, z_st + tf - 0.5), (yf - 0.5, z_nerv)]
-        nerv += [prism_yz(tri, x, tr) for x in xs_nerv]
+    if z_af - tf - z_alma0 > 10:                       # alma desce abaixo da tábua: reforço sob a aba de baixo
+        l = min(L, z_af - tf - z_alma0, D)
+        tri = [(yf - 0.5, z_af - tf + 0.5), (yf + l, z_af - tf + 0.5), (yf - 0.5, z_af - tf - l)]
+        nerv.append(prism_yz(tri, x0, W))
+    if z_alma1 - (z_st + tf) > 10:                     # alma sobe acima da tábua: reforço sobre a aba de cima
+        l = min(L, z_alma1 - (z_st + tf), D)
+        tri = [(yf - 0.5, z_st + tf - 0.5), (yf + l, z_st + tf - 0.5), (yf - 0.5, z_st + tf + l)]
+        nerv.append(prism_yz(tri, x0, W))
 
     g = no.fuse([alma, aba_sup, aba_inf] + nerv).removeSplitter()
 

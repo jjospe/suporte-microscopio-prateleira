@@ -66,8 +66,9 @@ do ar quente.
 
 - Use a impressora **fechada**, a ventoinha da peça desligada ou no mínimo, e a mesa a ~90–100 °C.
 - Coloque **brim** de 5–8 mm no grampo, na caixa e no anel, e de 5 mm no pino.
-- **Grampo**: precisa de suporte embaixo do nó da articulação e de duas nervuras. Bloqueie o suporte
-  dentro do furo do pino. Se o topo do furo cair um pouco, passe uma lixa.
+- **Grampo**: só precisa de um suporte baixo embaixo da articulação, que nasce da mesa. Ligue
+  **"On build plate only"** para não sair suporte dentro do furo do pino. O reforço em 45° entre a parede e
+  a aba de cima imprime sem suporte. Se o topo do furo cair um pouco, passe uma lixa.
 - **Cremalheira**: imprima com camada de 0,12–0,16 mm para os dentes saírem lisos.
 - **Pino e tampa**: use camada de 0,2 mm ou menos para a rosca.
 - As folgas já foram pensadas para ABS e ASA: o furo da lente na bucha tem Ø30,5 e a parte de fora, Ø50,2.
@@ -126,6 +127,7 @@ Os principais:
 | `distancia_bancada` | 400 | bancada até a face de baixo da prateleira |
 | `lente_d` / `folga_lente` | 30 / 0,5 | diâmetro da lente e folga dentro da bucha |
 | `largura_grampo` / `profundidade_abas` | 80 / 55 | tamanho do grampo |
+| `reforco_45` | 25 | lado do reforço em 45° entre a parede e a aba (imprime sem suporte) |
 | `parafuso_furo` / `parafuso_cabeca` | 4,5 / 9 | furo e escareado dos parafusos de madeira |
 
 Depois de mudar, exporte o grampo e a bucha em STL e vire as peças na posição de impressão.

@@ -11,8 +11,9 @@ Peças: grampo, caixa do pinhão, anel da lente (ASA verde-água);
   Material ............... ASA verde-água: perfil de ASA do filamento; branco: perfil de ABS
   Altura de camada ......... 0,20 mm
                              cremalheira: 0,12–0,16 mm (os dentes ficam para cima e saem mais lisos)
-  Suporte .................. só o grampo precisa (embaixo da articulação e de 2 nervuras);
-                             não deixe suporte dentro do furo do pino: use um bloqueador ali.
+  Suporte .................. só o grampo precisa, e só embaixo da articulação (~25 mm, nasce
+                             da mesa). Ligue "On build plate only": assim não sai suporte dentro
+                             do furo do pino. O reforço em 45° imprime sozinho, sem suporte.
                              Caixa e anel têm poucas faces no ar; confira no fatiador.
   Brim ..................... 5–8 mm no grampo, na caixa e no anel (ABS empena)
 
