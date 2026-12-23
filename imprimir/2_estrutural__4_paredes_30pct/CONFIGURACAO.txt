@@ -11,9 +11,9 @@ Peças: grampo, caixa do pinhão, anel da lente (ASA verde-água);
   Material ............... ASA verde-água: perfil de ASA do filamento; branco: perfil de ABS
   Altura de camada ......... 0,20 mm
                              cremalheira: 0,12–0,16 mm (os dentes ficam para cima e saem mais lisos)
-  Suporte .................. só o grampo precisa, e só embaixo da articulação (~25 mm, nasce
-                             da mesa). Ligue "On build plate only": assim não sai suporte dentro
-                             do furo do pino. O reforço em 45° imprime sozinho, sem suporte.
+  Suporte .................. nenhuma peça precisa. No grampo, desligue o suporte: o bloco embaixo
+                             da articulação vai até a mesa e o reforço em 45° sobe reto. Só o topo
+                             do furo do pino fica no ar; se cair um pouco, passe uma lixa.
                              Caixa e anel têm poucas faces no ar; confira no fatiador.
   Brim ..................... 5–8 mm no grampo, na caixa e no anel (ABS empena)
 
@@ -22,4 +22,4 @@ Os STLs já vêm na posição certa:
   furo do anel saem na vertical, redondos); cremalheira deitada de costas, dentes para cima (os furos
   dos insertos ficam na face da mesa); manípulo direito em pé, com a engrenagem para cima.
 
-Verde-água previsto: grampo ~100 g (com suporte) + caixa ~75 g + anel ~55 g ≈ 230–245 g.
+Verde-água previsto: grampo ~120 g + caixa ~75 g + anel ~55 g ≈ 230–245 g.

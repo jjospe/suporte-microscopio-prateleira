@@ -67,6 +67,7 @@ DEFAULTS = [
     ("largura_grampo", 80.0, "Largura do grampo ao longo da prateleira"),
     ("profundidade_abas", 55.0, "Quanto as abas entram por cima e por baixo da tábua"),
     ("espessura_abas", 7.0, "Espessura das abas de cima e de baixo"),
+    ("bloco_articulacao", 1.0, "1 = bloco maciço da articulação até a borda do grampo (imprime sem suporte); 0 = articulação redonda"),
     ("reforco_45", 25.0, "Lado do reforço contínuo em 45° entre a alma e as abas (imprime sem suporte)"),
     ("parafuso_furo", 4.5, "Furo para parafuso de madeira 4,0 mm"),
     ("parafuso_cabeca", 9.0, "Diâmetro do escareado (cabeça chata 90°)"),
@@ -185,6 +186,13 @@ def build(P, plate, H):
         l = min(L, z_alma1 - (z_st + tf), D)
         tri = [(yf - 0.5, z_st + tf - 0.5), (yf + l, z_st + tf - 0.5), (yf - 0.5, z_st + tf + l)]
         nerv.append(prism_yz(tri, x0, W))
+
+    # Bloco embaixo da articulação: na impressão (grampo deitado de lado) a articulação ficava no ar,
+    # a ~22 mm da mesa, e pedia suporte em árvore. O bloco desce da articulação até a borda do grampo
+    # (que fica na mesa), com a frente reta e tangente ao nó. Começa 1 mm acima da base do nó para não
+    # raspar no topo da caixa do pinhão quando ela gira.
+    if P["bloco_articulacao"] > 0.5:
+        nerv.append(box(x0, EIXO_X, EIXO_Y - 17.5, yw0 + 0.5, kz0 + 1.0, kz1))
 
     g = no.fuse([alma, aba_sup, aba_inf] + nerv).removeSplitter()
 
