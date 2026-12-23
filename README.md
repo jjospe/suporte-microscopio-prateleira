@@ -67,9 +67,9 @@ do ar quente.
 - Use a impressora **fechada**, a ventoinha da peça desligada ou no mínimo, e a mesa a ~90–100 °C.
 - Coloque **brim** de 5–8 mm no grampo, na caixa e no anel, e de 5 mm no pino.
 - **Grampo**: imprime **sem suporte**. O bloco embaixo da articulação desce até a mesa, e o reforço em 45°
-  entre a parede e a aba de cima sobe reto. Os furos do pino e dos parafusos são em gota, com o bico
-  para cima na impressão, e também saem sem suporte. O bico deixa um vãozinho em cima do pino, que não
-  atrapalha o giro.
+  entre a parede e a aba de cima sobe reto. O furo do pino é redondo com o topo achatado 0,5 mm (fica
+  para cima na impressão) e também sai sem suporte; os furos dos parafusos são redondos e pequenos o
+  bastante para não precisar.
 - **Cremalheira**: imprima com camada de 0,12–0,16 mm para os dentes saírem lisos.
 - **Pino e tampa**: use camada de 0,2 mm ou menos para a rosca.
 - As folgas já foram pensadas para ABS e ASA: o furo da lente na bucha tem Ø30,5 e a parte de fora, Ø50,2.

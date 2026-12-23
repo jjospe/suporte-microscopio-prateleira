@@ -12,8 +12,8 @@ Peças: grampo, caixa do pinhão, anel da lente (ASA verde-água);
   Altura de camada ......... 0,20 mm
                              cremalheira: 0,12–0,16 mm (os dentes ficam para cima e saem mais lisos)
   Suporte .................. nenhuma peça precisa. No grampo, desligue o suporte: o bloco embaixo
-                             da articulação vai até a mesa, o reforço em 45° sobe reto e os furos
-                             (pino e parafusos) são em gota, com o bico para cima.
+                             da articulação vai até a mesa, o reforço em 45° sobe reto e o furo do
+                             pino tem o topo achatado 0,5 mm (vira uma ponte curta).
                              Caixa e anel têm poucas faces no ar; confira no fatiador.
   Brim ..................... 5–8 mm no grampo, na caixa e no anel (ABS empena)
 
