@@ -122,11 +122,26 @@ def prism_yz(pts, x0, length):
     return Part.Face(w).extrude(App.Vector(length, 0, 0))
 
 
+def gota(cx, cy, r, z0, h, corte=None):
+    """Furo vertical (eixo Z) em forma de gota, com o bico para +X.
+
+    O grampo imprime deitado de lado com +X para cima, então o bico em 45° fica no topo do furo e a
+    impressora faz o furo sem suporte. corte: distância do centro onde o bico é aparado (ponte reta)."""
+    k = r * 2 ** 0.5
+    pts = [App.Vector(cx + k, cy, z0), App.Vector(cx, cy + k, z0), App.Vector(cx - k, cy, z0),
+           App.Vector(cx, cy - k, z0), App.Vector(cx + k, cy, z0)]
+    losango = Part.Face(Part.makePolygon(pts)).extrude(App.Vector(0, 0, h))
+    bico = losango.common(Part.makeBox(k + 1, 2 * k + 2, h, App.Vector(cx, cy - k - 1, z0)))
+    if corte is not None and corte < k:
+        bico = bico.common(Part.makeBox(corte, 2 * k + 2, h, App.Vector(cx, cy - k - 1, z0)))
+    return Part.makeCylinder(r, h, App.Vector(cx, cy, z0)).fuse(bico).removeSplitter()
+
+
 def screw_hole(x, y, z_face, depth, d, dk, up):
-    """Furo passante com escareado 90° na face z_face (up=True: cabeça por cima)."""
+    """Furo passante em gota com escareado 90° na face z_face (up=True: cabeça por cima)."""
     s = 1 if up else -1
     zb = z_face - s * depth
-    hole = Part.makeCylinder(d / 2, depth + 2, App.Vector(x, y, min(zb, z_face) - 1))
+    hole = gota(x, y, d / 2, min(zb, z_face) - 1, depth + 2)
     h = (dk - d) / 2
     cone = Part.makeCone(d / 2, dk / 2, h, App.Vector(x, y, z_face - s * h), App.Vector(0, 0, s))
     cap = Part.makeCylinder(dk / 2, 2, App.Vector(x, y, z_face if up else z_face - 2))
@@ -204,7 +219,9 @@ def build(P, plate, H):
         x = EIXO_X + sx * P["parafuso_x"]
         g = g.cut(screw_hole(x, ys_sup, z_st + tf, tf, P["parafuso_furo"], P["parafuso_cabeca"], True))
         g = g.cut(screw_hole(x, ys_inf, z_af - tf, tf, P["parafuso_furo"], P["parafuso_cabeca"], False))
-    g = g.cut(Part.makeCylinder(25.2 / 2, kz1 - kz0 + 2, App.Vector(EIXO_X, EIXO_Y, kz0 - 1)))
+    # Furo do pino em gota: o bico fica no topo na impressão; aparado a 14 mm do centro para deixar
+    # ~3,5 mm de parede no nó (raio externo 17,5). O pino continua guiado pelo resto do furo.
+    g = g.cut(gota(EIXO_X, EIXO_Y, 25.2 / 2, kz0 - 1, kz1 - kz0 + 2, corte=14.0))
 
     # Bucha 50 -> 30, partida, com aba de apoio em cima do anel (anel do original em X=0, Y=0)
     ri = (P["lente_d"] + P["folga_lente"]) / 2
