@@ -75,12 +75,12 @@ DEFAULTS = [
     ("parafuso_recuo", 17.0, "Parafusos de cima: distância da ponta da aba"),
     ("parafuso_inf_frente", 15.0, "Parafusos de baixo: distância da frente da tábua (desencontrados dos de cima)"),
     # bucha
-    ("lente_d", 30.0, "Diâmetro da lente onde o anel aperta"),
-    ("folga_lente", 0.5, "Folga da lente dentro da bucha (ABS: furo sai menor)"),
+    ("lente_d", 27.9, "Diâmetro da lente onde o anel aperta (paquímetro: 27,89)"),
+    ("folga_lente", 0.4, "Folga da lente dentro da bucha (ABS: furo sai menor)"),
     ("folga_anel", 0.3, "Folga da bucha dentro do anel Ø50,5 (ABS)"),
     ("bucha_altura", 20.0, "Altura da bucha (altura do anel)"),
     ("bucha_aba", 2.0, "Aba de apoio em cima do anel"),
-    ("bucha_rasgo", 2.0, "Largura do rasgo que deixa a bucha fechar"),
+    ("bucha_rasgo", 3.0, "Largura do rasgo que deixa a bucha fechar (3 mm: fecha ~1 mm no diâmetro)"),
 ]
 
 

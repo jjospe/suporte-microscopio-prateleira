@@ -1,6 +1,6 @@
 PERFIL 3 — NORMAL (peças de mão, sem carga)
 
-Peças: manípulo esquerdo do pinhão, manípulo do anel, bucha 50→30 (ABS branco)
+Peças: manípulo esquerdo do pinhão, manípulo do anel, bucha 50→28 (ABS branco)
 
   Wall loops ............... 3
   Top shell layers ......... 4–5
@@ -12,4 +12,4 @@ Peças: manípulo esquerdo do pinhão, manípulo do anel, bucha 50→30 (ABS bra
   Brim ..................... não precisa (o manípulo do anel é pequeno: brim ajuda se soltar)
 
 Os STLs já vêm na posição certa: manípulo esquerdo em pé, manípulo do anel deitado, bucha com a aba
-na mesa. A bucha tem folga para ABS: furo Ø30,5 para a lente e Ø50,2 por fora.
+na mesa. A bucha tem folga para ABS: furo Ø28,3 para a lente (Ø27,89), Ø50,2 por fora e rasgo de 3 mm.

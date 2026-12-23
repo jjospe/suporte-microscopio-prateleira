@@ -2,7 +2,7 @@
 
 ![Suporte montado na prateleira, em verde-água e branco](imagens/hero.png)
 
-Suporte rígido para microscópio digital USB com lente de Ø30 mm, preso na borda de uma prateleira acima da
+Suporte rígido para microscópio digital USB com lente de ~Ø28 mm, preso na borda de uma prateleira acima da
 bancada. Ele substitui o braço articulado do kit, que é bambo e ocupa espaço. O microscópio fica parado no
 meio da bancada, e quem se mexe é a placa.
 
@@ -15,7 +15,7 @@ meio da bancada, e quem se mexe é a placa.
 
 > **Remix** do projeto de **Ujang Karnadi** ([Printables 1296491](https://www.printables.com/model/1296491)): o mecanismo de
 > pinhão, cremalheira, anel e articulação é dele. O que é novo aqui: o grampo de prateleira com a
-> articulação invertida, a bucha 50→30 e a organização das peças por perfil de impressão.
+> articulação invertida, a bucha 50→28 e a organização das peças por perfil de impressão.
 
 ## Alturas
 
@@ -25,7 +25,7 @@ meio da bancada, e quem se mexe é a placa.
 |---|---|
 | Espessura da tábua | 18,6 mm |
 | Bancada até a face de baixo da prateleira | 40 cm |
-| Lente / lente + câmera | Ø30 × 105 mm / 148 mm |
+| Lente / lente + câmera | Ø27,9 × 105 mm / 148 mm |
 | Ponta da lente acima da bancada | **~35 cm** (cremalheira em cima) a **~26 cm** (embaixo) |
 | Topo da câmera, lente no ponto mais alto | 8 cm acima do topo da tábua |
 | Centro da lente | 19 cm à frente da borda da tábua |
@@ -44,7 +44,7 @@ impressão**. O nome do arquivo começa com a cor.
 |---|---|---|
 | [`1_maximo__6_paredes_40pct`](imprimir/1_maximo__6_paredes_40pct) | 6 paredes, 40% gyroid | pino, tampa do pino |
 | [`2_estrutural__4_paredes_30pct`](imprimir/2_estrutural__4_paredes_30pct) | 4 paredes, 30% gyroid | grampo, caixa do pinhão, anel da lente, cremalheira, manípulo direito do pinhão |
-| [`3_normal__3_paredes_20pct`](imprimir/3_normal__3_paredes_20pct) | 3 paredes, 15–20% | manípulo esquerdo do pinhão, manípulo do anel, bucha 50→30 |
+| [`3_normal__3_paredes_20pct`](imprimir/3_normal__3_paredes_20pct) | 3 paredes, 15–20% | manípulo esquerdo do pinhão, manípulo do anel, bucha 50→28 |
 
 **Por que três perfis:**
 - **Pino e tampa** seguram o peso pela rosca. Como a articulação é invertida, o peso puxa ao longo do eixo,
@@ -72,14 +72,15 @@ do ar quente.
   bastante para não precisar.
 - **Cremalheira**: imprima com camada de 0,12–0,16 mm para os dentes saírem lisos.
 - **Pino e tampa**: use camada de 0,2 mm ou menos para a rosca.
-- As folgas já foram pensadas para ABS e ASA: o furo da lente na bucha tem Ø30,5 e a parte de fora, Ø50,2.
+- As folgas já foram pensadas para ABS e ASA: o furo da lente na bucha tem Ø28,3, a parte de fora
+  Ø50,2 e o rasgo 3 mm, para fechar ~1 mm no diâmetro e apertar a lente.
 
 ## Ferragens
 
 | Item | Qtd. | Onde |
 |---|---|---|
 | Parafuso de madeira cabeça chata 4,0 × 16 mm | 4 | grampo na tábua (2 por cima, 2 por baixo) |
-| Parafuso Allen M3 × 10 mm | 3 | anel da lente na cremalheira |
+| Parafuso Allen M3 × 8 mm | 3 | anel da lente na cremalheira |
 | Inserto M3 de encaixe a quente (≈ Ø4,4 × 5,9 mm) | 3 | dentro da cremalheira |
 | Parafuso M4 × 20 mm, Allen ou sextavado | 1 | colado dentro do manípulo do anel |
 
@@ -89,7 +90,7 @@ desencontrados para não se cruzarem dentro da tábua.
 ## Montagem
 
 1. **Cremalheira e anel**: coloque os 3 insertos M3 na cremalheira com o ferro e prenda o anel com os
-   3 parafusos M3 × 10.
+   3 parafusos M3 × 8.
 2. **Manípulo do anel**: cole o M4 × 20 dentro do manípulo e rosqueie no anel.
 3. **Pinhão**: passe a cremalheira pelo canal da caixa do pinhão e encaixe os dois manípulos pelo furo
    lateral da caixa, um de cada lado.
@@ -126,7 +127,7 @@ Os principais:
 | `folga_prateleira` | 0,6 | folga do C em volta da tábua |
 | `camera_acima_tabua` | 80 | sobe ou desce toda a faixa de altura da lente |
 | `distancia_bancada` | 400 | bancada até a face de baixo da prateleira |
-| `lente_d` / `folga_lente` | 30 / 0,5 | diâmetro da lente e folga dentro da bucha |
+| `lente_d` / `folga_lente` | 27,9 / 0,4 | diâmetro da lente e folga dentro da bucha |
 | `largura_grampo` / `profundidade_abas` | 80 / 55 | tamanho do grampo |
 | `reforco_45` | 25 | lado do reforço em 45° entre a parede e a aba (imprime sem suporte) |
 | `bloco_articulacao` | 1 | 1 = bloco maciço da articulação até a mesa (sem suporte); 0 = articulação redonda |
