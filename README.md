@@ -11,6 +11,7 @@ meio da bancada, e quem se mexe é a placa.
 - **Lente alta por padrão** (~35 cm da bancada) para sobrar espaço para o ferro de solda e o soprador.
   Quando precisa chegar perto, é só girar o pinhão e descer até ~26 cm.
 - **Gira ±90°** no pino para sair da frente quando não está em uso.
+- **Montagem alternativa ~10 cm mais alta** com as mesmas peças: veja [Montagem alternativa](#montagem-alternativa-mais-alta).
 - **Paramétrico** no FreeCAD: mude a espessura da tábua ou a altura da lente e gere de novo.
 
 > **Remix** do projeto de **Ujang Karnadi** ([Printables 1296491](https://www.printables.com/model/1296491)): o mecanismo de
@@ -106,6 +107,39 @@ desencontrados para não se cruzarem dentro da tábua.
 > ⚠️ **Teste antes de confiar.** O peso do microscópio passa pela rosca impressa da tampa. A carga é
 > pequena, mas nenhum teste de carga foi feito. Depois de montar, puxe o conjunto para baixo com a mão e
 > confira a rosca antes de deixar o microscópio pendurado sobre a bancada.
+
+## Montagem alternativa: mais alta
+
+<img src="imagens/lateral_alturas_alternativa.png" alt="Vista lateral da montagem alternativa, com as alturas da lente" width="560">
+
+Com as **mesmas peças**, sem imprimir nada novo, dá para montar o suporte ~10 cm mais alto: o **grampo vai
+de cabeça para baixo** na tábua e a **caixa do pinhão também vira**, apoiada **em cima** do nó do grampo.
+
+| | Montagem padrão | Alternativa |
+|---|---|---|
+| Ponta da lente acima da bancada | 35 → 26 cm | **46 → 37 cm** |
+| Topo da câmera acima da tábua | 8 cm | 19 cm |
+| Quanto desce abaixo da prateleira | ~1 cm | ~6 cm (grampo e tampa) |
+| Giro do braço | ±90° | ±90° |
+| Onde fica o peso | na rosca da tampa | **apoiado no nó do grampo** |
+
+Ela é **mais firme**: o nó da caixa descansa sobre o nó do grampo, e a rosca da tampa praticamente não
+carrega peso. Use se o seu microscópio focar bem mais longe da placa (o testado focou bem em todo o curso).
+
+Como montar, de baixo para cima no pino:
+
+1. **Grampo de cabeça para baixo**: a aba que seria a de cima fica embaixo da tábua. O nó da articulação
+   fica **abaixo** da tábua e a parede sobe pela frente dela. Os parafusos são os mesmos.
+2. **Caixa do pinhão virada**: o nó dela fica embaixo, **apoiado em cima** do nó do grampo, e o corpo sobe.
+   Os manípulos do pinhão trocam de lado; o sentido de girar para subir e descer continua o mesmo.
+3. **Pino e tampa como no padrão**: o pino entra **por cima**, cabeça para cima, atravessando a caixa e
+   depois o grampo; a tampa rosqueia **por baixo** do grampo. A ordem dos dois nós na pilha é que muda.
+4. **Cremalheira e anel não mudam**: a cremalheira continua engrenando no meio da caixa, com o mesmo
+   curso, e o anel fica com a lente para baixo, como sempre.
+
+Simulado no FreeCAD: nada encosta parado, e o braço gira de −90° a +90° com a lente em cima e embaixo.
+Girar o braço ~90° para o lado traz a lente de 19 cm para ~3 cm à frente da borda da tábua, perto do meio de
+uma bancada funda.
 
 ## Para adaptar
 
