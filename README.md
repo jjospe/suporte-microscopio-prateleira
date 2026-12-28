@@ -12,11 +12,14 @@ meio da bancada, e quem se mexe é a placa.
   Quando precisa chegar perto, é só girar o pinhão e descer até ~26 cm.
 - **Gira ±90°** no pino para sair da frente quando não está em uso.
 - **Montagem alternativa ~10 cm mais alta** com as mesmas peças: veja [Montagem alternativa](#montagem-alternativa-mais-alta).
+- **Foco motorizado opcional**: motor de passo 28BYJ-48 + ESP32-S3, com 2 botões e jog pela serial. Veja
+  [Foco motorizado](#foco-motorizado-opcional).
 - **Paramétrico** no FreeCAD: mude a espessura da tábua ou a altura da lente e gere de novo.
 
 > **Remix** do projeto de **Ujang Karnadi** ([Printables 1296491](https://www.printables.com/model/1296491)): o mecanismo de
 > pinhão, cremalheira, anel e articulação é dele. O que é novo aqui: o grampo de prateleira com a
-> articulação invertida, a bucha 50→28 e a organização das peças por perfil de impressão.
+> articulação invertida, a bucha 50→28, a organização das peças por perfil de impressão e o foco
+> motorizado (pinhão de peça única, espaçador do motor, caixa do controle e firmware).
 
 ## Alturas
 
@@ -35,7 +38,7 @@ Se a sua prateleira ou o seu microscópio forem diferentes, veja [Para adaptar](
 
 ## Peças
 
-São 10 peças, 1 de cada. Elas ficam em [`imprimir/`](imprimir), separadas pelo perfil de resistência.
+A montagem manual tem 10 peças, 1 de cada; o foco motorizado é opcional. Elas ficam em [`imprimir/`](imprimir), separadas pelo perfil de resistência.
 Cada pasta tem um `CONFIGURACAO.txt` com os ajustes do fatiador, e todos os STLs **já vêm na posição de
 impressão**. O nome do arquivo começa com a cor.
 
@@ -46,6 +49,11 @@ impressão**. O nome do arquivo começa com a cor.
 | [`1_maximo__6_paredes_40pct`](imprimir/1_maximo__6_paredes_40pct) | 6 paredes, 40% gyroid | pino, tampa do pino |
 | [`2_estrutural__4_paredes_30pct`](imprimir/2_estrutural__4_paredes_30pct) | 4 paredes, 30% gyroid | grampo, caixa do pinhão, anel da lente, cremalheira, manípulo direito do pinhão |
 | [`3_normal__3_paredes_20pct`](imprimir/3_normal__3_paredes_20pct) | 3 paredes, 15–20% | manípulo esquerdo do pinhão, manípulo do anel, bucha 50→28 |
+| [`4_foco_motorizado`](imprimir/4_foco_motorizado) | opcional | pinhão de peça única para o motor, espaçador do motor |
+| [`5_caixa_controle`](imprimir/5_caixa_controle) | opcional | caixa dos botões e das placas (corpo, tampa, 2 teclas) |
+
+Na pasta 1 também tem a **tampa do pino deitada** (`BRANCO_tampa_do_pino_DEITADA.stl`): a rosca fica na
+horizontal e não descasca na base. Use essa se a tampa em pé quebrar no aperto.
 
 **Por que três perfis:**
 - **Pino e tampa** seguram o peso pela rosca. Como a articulação é invertida, o peso puxa ao longo do eixo,
@@ -141,6 +149,35 @@ Simulado no FreeCAD: nada encosta parado, e o braço gira de −90° a +90° com
 Girar o braço ~90° para o lado traz a lente de 19 cm para ~3 cm à frente da borda da tábua, perto do meio de
 uma bancada funda.
 
+## Foco motorizado (opcional)
+
+![Peças do foco motorizado e da caixa do controle](imagens/pecas_foco_motorizado.png)
+
+Um motor de passo **28BYJ-48** (5 V) gira o pinhão, comandado por um **ESP32-S3** com a placa **ULN2003**.
+Dois botões 8×8 com trava sobem e descem a lente, e pela serial dá para andar em passos de 0,02 a 10 mm
+com as setas do teclado, como o jog de uma CNC. Desligado, a redução 1:64 do motor segura o microscópio.
+
+| O quê | Onde |
+|---|---|
+| Pinhão de peça única + espaçador do motor | [`imprimir/4_foco_motorizado`](imprimir/4_foco_motorizado) |
+| Caixa do controle (fica embaixo da prateleira, botões para a frente) | [`imprimir/5_caixa_controle`](imprimir/5_caixa_controle) |
+| Firmware (PlatformIO), ligações e comandos | [`firmware`](firmware) |
+
+- O **pinhão de peça única** substitui os dois manípulos do pinhão: o eixo em D do motor entra direto
+  nele, sem acoplador e sem folga no meio. Ele tem duas folgas de furo (MEDIO e JUSTO).
+- O **espaçador** fica entre a caixa do pinhão e o motor, centra o motor no eixo e serve de gabarito
+  para furar os dois insertos na lateral da caixa.
+- Compre um 28BYJ-48 de **5 V**: o de 12 V fica fraco no USB.
+
+**O que aprendemos na montagem** (detalhes no `CONFIGURACAO.txt` da pasta 4):
+
+- **Não aperte demais os parafusos do motor.** Apertados, eles tiram o motor do eixo do pinhão e ele perde
+  força. Aperte só até o motor não girar.
+- O pinhão passa **justo** no furo da caixa. Se agarrar, lixe de leve o munhão e as pontas dos dentes.
+- Passe **graxa branca** (lítio) ou de silicone nos dentes e nas laterais da cremalheira.
+- O dente do pinhão original é raso. Com o microscópio montado ele sobe bem, mas na descida às vezes
+  **pula um dente**. Para foco de bancada ficou bom; não espere precisão de máquina.
+
 ## Para adaptar
 
 Tudo fica em [`cad/`](cad):
@@ -149,7 +186,10 @@ Tudo fica em [`cad/`](cad):
 |---|---|
 | `Grampo_Microscopio.FCMacro` | macro paramétrico que gera o grampo e a bucha |
 | `Suporte_Microscopio_Prateleira.FCStd` | montagem completa com referências (tábua, bancada, lente e câmera) |
-| `step/` | grampo e bucha em STEP, para editar em outro CAD |
+| `Motor_Foco.FCMacro` | espaçador do motor (planilha **Parametros_Motor**) e o acoplador antigo de duas peças |
+| `Pinhao_Motor.FCMacro` | pinhão de peça única (usa o `Motor_Foco` e o pinhão original da montagem) |
+| `Caixa_Controle.FCMacro` | caixa do controle, tampa e teclas |
+| `step/` | grampo, bucha, pinhão do motor, espaçador, caixa, tampa e tecla em STEP |
 | `original/` | STEP do autor (VESA tipo A v2), de onde o macro recorta o nó da articulação |
 
 Abra o macro no FreeCAD 1.x e rode. Ele cria a planilha **Parametros**. Edite os valores e rode de novo.
@@ -169,6 +209,10 @@ Os principais:
 
 Depois de mudar, exporte o grampo e a bucha em STL e vire as peças na posição de impressão.
 
+Os macros do motor e da caixa desenham, só para conferir, os modelos reais do motor, das placas e dos
+botões. Esses modelos são de terceiros e **não vêm no repositório**; sem eles os macros funcionam e só
+pulam a referência. Para ver o motor, baixe um STEP do 28BYJ-48 e salve em `cad/motor/28BYJ-48.step`.
+
 ## Créditos e licença
 
 - Projeto original: **Ujang Karnadi**, *Adjustable digital microscope holder bracket*
@@ -176,4 +220,5 @@ Depois de mudar, exporte o grampo e a bucha em STL e vire as peças na posição
   for vesa mount* ([Printables 1296491](https://www.printables.com/model/1296491)).
 - Este remix segue a mesma licença:
   **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br)**. Pode copiar, imprimir e
-  modificar, desde que dê o crédito e **não use comercialmente**. Veja [LICENSE](LICENSE).
+  modificar, desde que dê o crédito e **não use comercialmente**. Veja [LICENSE](LICENSE). O firmware
+  segue a mesma licença.

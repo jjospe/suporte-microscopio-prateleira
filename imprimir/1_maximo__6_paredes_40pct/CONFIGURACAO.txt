@@ -15,3 +15,9 @@ Os STLs já vêm na posição certa: pino com a cabeça na mesa, tampa com a aba
 A rosca fica em pé, que é como ela sai bem feita. Nas duas peças o peso puxa ao longo do eixo, que é
 a direção mais fraca (separa camadas): impressora fechada, ventoinha da peça no mínimo.
 Depois de montar, puxe o microscópio para baixo com a mão e confira a rosca antes de confiar.
+
+TAMPA DO PINO — REIMPRESSÃO (a primeira quebrou na base da rosca ao apertar)
+  Use BRANCO_tampa_do_pino_DEITADA.stl: a rosca fica na horizontal, então as camadas correm ao longo
+  do eixo e a rosca não descasca camada na base. A borda da aba tem 0,8 mm achatados para assentar.
+  Suporte: SIM, só embaixo da rosca (árvore, "só na mesa"). Infill 100%.
+  Aperte só firme com a mão: o giro trava pelo atrito, não precisa de força.

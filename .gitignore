@@ -1,3 +1,7 @@
 *.FCBak
 *.FCStd1
 __pycache__/
+.pio/
+compile_commands.json
+# modelos de terceiros usados só como referência pelos macros (não redistribuir)
+cad/motor/

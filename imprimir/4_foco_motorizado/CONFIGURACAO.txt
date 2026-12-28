@@ -1,0 +1,54 @@
+FOCO MOTORIZADO (opcional) — motor de passo 28BYJ-48 girando o pinhão
+=====================================================================
+O motor fica na lateral da caixa do pinhão, no lugar do manípulo esquerdo. O pinhão é de peça única:
+dentes, munhão e cubo do motor juntos, e o eixo em D do motor entra direto nele. Ele substitui os dois
+manípulos do pinhão originais (BRANCO_pinhao_manipulo_direito e _esquerdo): não imprima esses.
+Firmware, ligações e caixa dos botões: pasta firmware/ e imprimir/5_caixa_controle/.
+
+PEÇAS (já na posição de impressão)
+  BRANCO_pinhao_motor_MEDIO.stl  furo em D com 0,12 mm de folga  ← comece por este
+  BRANCO_pinhao_motor_JUSTO.stl  furo em D com 0,05 mm de folga  (se o MEDIO ficar com jogo no eixo)
+      15 × 15 × 48,5 mm, ~6 g. Em pé, com o cubo (lado do motor) na mesa.
+  VERDE_espacador_motor.stl      ~19 g. Fica entre a lateral da caixa e as orelhas do motor.
+
+CONFIGURAÇÃO
+  Pinhão: ABS ou ASA, 6 paredes, 100% de preenchimento, camada 0,12 mm (dentes lisos).
+          Sem suporte. Brim de 5 mm: é uma peça alta e fina. Parede externa devagar.
+  Espaçador: ASA, 4 paredes, 30% gyroid, sem suporte.
+
+FERRAGENS
+  1 × motor 28BYJ-48 de 5 V + placa ULN2003
+  2 × parafuso + inserto na lateral da caixa do pinhão. Duas opções:
+      M3: inserto M3 a quente em furo Ø4,0 × 8, parafuso M3 × 20 (os furos do espaçador já são Ø3,4).
+      M4 (a montagem testada): inserto M4 em furo Ø5,6 × 10 ou rosca direto num furo Ø3,5;
+          abra os furos do espaçador para Ø4,5; parafuso M4 × 20.
+
+ENCAIXE DO PINHÃO
+  - Teste o furo em D no eixo do motor antes de montar: tem que entrar apertado na mão e não ter jogo.
+    Se não entrar, passe uma broca de 5 mm na mão (só no redondo). Se ficar frouxo, imprima o JUSTO.
+  - Teste o pinhão sozinho na caixa, sem motor e sem cremalheira: tem que girar com os dedos.
+    O munhão (Ø12,44) e as pontas dos dentes (Ø12,55) passam justos no furo de Ø12,5, como no original.
+    Na montagem testada ele agarrou: risque com caneta, gire, e lixe (lixa 320–400) só onde a tinta sair,
+    girando a peça contra a lixa para não ovalizar. Nas pontas dos dentes, no máximo ~0,1 mm, e nunca
+    nas laterais dos dentes. Um pouco de atrito é melhor que folga.
+
+MONTAGEM
+  1. Passe o pinhão pela caixa a partir do lado do motor: o munhão atravessa o furo e o cubo de Ø15
+     fica do lado de fora, encostado na lateral.
+  2. Encoste o espaçador na lateral (o cubo entra no furo dele), com a borda da frente alinhada com a
+     frente da caixa. Ele é o gabarito: fure a caixa pelos dois furos dele (17,5 mm acima e abaixo do
+     eixo do pinhão, ~10 mm atrás da frente) e coloque os insertos.
+  3. Gire o eixo do motor até casar com o furo em D, encoste o motor no espaçador (o ressalto redondo
+     encaixa no rebaixo) e coloque os 2 parafusos. O corpo do motor fica virado para a frente.
+  4. NÃO aperte os parafusos até o fim. Apertados demais, eles puxam o motor para fora do eixo do
+     pinhão e o motor perde força. Aperte só até o motor não girar; um pouco de folga deixa o motor
+     se alinhar sozinho pelo pinhão.
+  5. Passe uma película de graxa branca (lítio) ou de silicone nos dentes da cremalheira e nas duas
+     laterais inclinadas (o rabo de andorinha que corre no canal da caixa). Tire o excesso e rode o
+     curso inteiro algumas vezes para espalhar e amaciar.
+
+LIMITAÇÕES CONHECIDAS
+  O engrenamento original é raso (~1,2 mm de dente útil) e a cremalheira tem um pouco de folga no canal.
+  Na montagem testada ela sobe bem com o microscópio (~390 g), mas na descida às vezes pula um dente.
+  Desligado, a redução 1:64 do motor segura o peso. Não gire o pinhão na mão com o motor montado:
+  força a caixa de engrenagens do motor.

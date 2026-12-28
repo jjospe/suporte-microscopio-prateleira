@@ -1,0 +1,185 @@
+# -*- coding: utf-8 -*-
+# Motor_Foco.FCMacro
+# Foco motorizado para o suporte do microscópio: motor de passo 28BYJ-48 no lugar
+# do manípulo esquerdo do pinhão.
+#   - Acoplador_Motor: entra na caixa como o manípulo original, pega no sextavado do
+#     pinhão e recebe o eixo em D do motor.
+#   - Espacador_Motor: fica entre a lateral da caixa e as orelhas do motor; centra o
+#     ressalto do motor no eixo do pinhão e serve de gabarito para furar os insertos.
+# As peças seguem a posição atual da caixa do pinhão no documento.
+import os
+import math
+import FreeCAD as App
+import Part
+
+try:
+    AQUI = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    AQUI = os.getcwd()
+_CAND = [os.path.join(AQUI, "motor", "28BYJ-48.step"),
+         os.path.join(AQUI, "..", "stepper-motor-28byj-48_step", "28BYJ-48.step")]
+STEP_MOTOR = next((p for p in _CAND if os.path.exists(p)), _CAND[0])
+
+PLANILHA = "Parametros_Motor"
+DEFAULTS = [
+    ("motor_theta", 180.0, "direção do corpo do motor em volta do eixo do pinhão (graus; 180 = para a frente)"),
+    ("motor_afastamento", 11.2, "da lateral da caixa até a face das orelhas do motor = espessura do espaçador (mm)"),
+    ("eixo_d", 5.0, "diâmetro do eixo do motor (mm)"),
+    ("eixo_chato", 2.97, "eixo do motor: medida entre os chanfros (paquímetro)"),
+    ("folga_eixo", 0.15, "folga do furo em D do acoplador"),
+    ("sext_ef", 7.5, "ponta sextavada do pinhão: medida entre faces"),
+    ("folga_sext", 0.1, "folga do sextavado, por lado"),
+    ("cubo_d", 15.0, "diâmetro do cubo do acoplador fora da caixa"),
+    ("folga_cubo", 0.75, "folga radial do cubo dentro do espaçador"),
+    ("furo_parafuso", 3.4, "furo dos parafusos M3 no espaçador"),
+    ("ressalto_d", 9.6, "rebaixo para o ressalto Ø9 do motor no espaçador"),
+    ("ressalto_prof", 2.0, "profundidade desse rebaixo"),
+]
+
+# Geometria da caixa do pinhão na posição do arquivo salvo (montagem padrão)
+G0 = App.Placement(App.Vector(-150.2, -0.282, -40.0), App.Rotation())
+FACE_X = 19.8                 # lateral da caixa do lado do manípulo esquerdo
+EIXO = App.Vector(0, 117.7, -32.5)
+BOSS_R, BOSS_X0, BOSS_X1 = 12.44 / 2, 10.5, 20.2   # parte que entra no furo da caixa (igual ao manípulo original)
+SEXT_X0 = 10.4                # fundo do encaixe sextavado (a ponta do pinhão vai de ~10,5 a 20,0)
+MOTOR_EIXO_X, MOTOR_FACE_Y, MOTOR_PONTA = -7.7, 19.0, 9.75   # no STEP: eixo em x=-7,7, face das orelhas em y=19
+MOTOR_CHANFRO = 6.0          # comprimento dos chanfros do eixo, a partir da ponta
+ORELHA = 17.5
+K0 = App.Placement(App.Vector(1.0, 0, 0), App.Rotation())   # manípulo direito (pinhão) no arquivo salvo
+PONTA_PINHAO = App.Vector(20.0, 117.7, -32.5)               # ponta sextavada do pinhão nessa posição
+EIXO_PINO_X = -0.2                                           # plano do meio da caixa
+
+
+def planilha(doc):
+    sh = doc.getObject(PLANILHA)
+    if sh is None:
+        sh = doc.addObject("Spreadsheet::Sheet", PLANILHA)
+        sh.set("A1", "parametro"); sh.set("B1", "valor"); sh.set("C1", "descricao")
+        for i, (k, v, d) in enumerate(DEFAULTS, start=2):
+            sh.set("A%d" % i, k); sh.set("B%d" % i, str(v)); sh.set("C%d" % i, d)
+            sh.setAlias("B%d" % i, k)
+        doc.recompute()
+    P = {}
+    for i, (k, v, d) in enumerate(DEFAULTS, start=2):
+        try:
+            P[k] = float(sh.get(k))
+        except Exception:
+            n = len([1 for r in range(2, 60) if sh.getContents("A%d" % r)]) + 2
+            sh.set("A%d" % n, k); sh.set("B%d" % n, str(v)); sh.set("C%d" % n, d); sh.setAlias("B%d" % n, k)
+            doc.recompute(); P[k] = v
+    return P
+
+
+def cil_x(r, x0, x1, c=EIXO):
+    return Part.makeCylinder(r, x1 - x0, App.Vector(x0, c.y, c.z), App.Vector(1, 0, 0))
+
+
+def direcoes(theta):
+    t = math.radians(theta)
+    u = App.Vector(0, math.cos(t), math.sin(t))          # do eixo para o centro do corpo do motor
+    w = App.Vector(1, 0, 0).cross(u)                      # linha das orelhas
+    return u, w
+
+
+def motor_shape(P):
+    M = Part.makeCompound(Part.read(STEP_MOTOR).Solids)
+    u, w = direcoes(P["motor_theta"])
+    yl = App.Vector(-1, 0, 0)                             # eixo do motor aponta para a caixa
+    zl = u.cross(yl)
+    m = App.Matrix(u.x, yl.x, zl.x, 0, u.y, yl.y, zl.y, 0, u.z, yl.z, zl.z, 0)
+    M.transformShape(m)
+    p = m.multVec(App.Vector(MOTOR_EIXO_X, MOTOR_FACE_Y, 0))
+    XM = FACE_X + P["motor_afastamento"]
+    M.translate(App.Vector(XM, EIXO.y, EIXO.z) - p)
+    return M
+
+
+def acoplador(P):
+    XM = FACE_X + P["motor_afastamento"]
+    x_fim = XM - P["ressalto_prof"] - 0.5
+    corpo = cil_x(BOSS_R, BOSS_X0, BOSS_X1).fuse(cil_x(P["cubo_d"] / 2, BOSS_X1, x_fim))
+    # encaixe sextavado (faces em cima e embaixo, como a ponta do pinhão)
+    ef = P["sext_ef"] + 2 * P["folga_sext"]
+    rc = ef / math.sqrt(3)
+    pts = [App.Vector(SEXT_X0, EIXO.y + rc * math.cos(math.radians(a)), EIXO.z + rc * math.sin(math.radians(a)))
+           for a in range(0, 361, 60)]
+    sext = Part.Face(Part.makePolygon(pts)).extrude(App.Vector(21.0 - SEXT_X0, 0, 0))
+    # furo em D para o eixo do motor (os chanfros ficam de frente para o corpo do motor)
+    u, w = direcoes(P["motor_theta"])
+    x_d0 = XM - MOTOR_PONTA - 0.4
+    d = cil_x((P["eixo_d"] + P["folga_eixo"]) / 2, x_d0, x_fim + 1)
+    meia = (P["eixo_chato"] + P["folga_eixo"]) / 2
+    faixa = Part.makeBox(x_fim + 1 - x_d0, 2 * meia, 20, App.Vector(x_d0, -meia, -10))
+    faixa.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), math.degrees(math.atan2(u.z, u.y)))
+    faixa.translate(App.Vector(0, EIXO.y, EIXO.z))
+    x_ch = XM - MOTOR_PONTA + MOTOR_CHANFRO            # depois dos chanfros o eixo é redondo
+    d = d.common(faixa.fuse(Part.makeBox(x_fim + 2 - x_ch, 40, 40, App.Vector(x_ch, EIXO.y - 20, EIXO.z - 20))))
+    return corpo.cut(sext).cut(d).removeSplitter()
+
+
+def espacador(P):
+    XM = FACE_X + P["motor_afastamento"]
+    u, w = direcoes(P["motor_theta"])
+    c = EIXO + u * 7.7
+    furos = [c + w * ORELHA, c - w * ORELHA]
+    ys = [f.y for f in furos] + [EIXO.y - 11, EIXO.y + 11]
+    zs = [f.z for f in furos] + [EIXO.z - 11, EIXO.z + 11]
+    bloco = Part.makeBox(XM - FACE_X, max(ys) - min(ys) + 12, max(zs) - min(zs) + 12,
+                         App.Vector(FACE_X, min(ys) - 6, min(zs) - 6))
+    try:
+        arestas = [e for e in bloco.Edges if abs(e.tangentAt(0).x) > 0.99]
+        bloco = bloco.makeFillet(3.0, arestas)
+    except Exception:
+        pass
+    r_cubo = P["cubo_d"] / 2 + P["folga_cubo"]
+    bloco = bloco.cut(cil_x(r_cubo, FACE_X - 1, XM - P["ressalto_prof"]))
+    bloco = bloco.cut(cil_x(P["ressalto_d"] / 2, XM - P["ressalto_prof"] - 0.01, XM + 1))
+    for f in furos:
+        bloco = bloco.cut(cil_x(P["furo_parafuso"] / 2, FACE_X - 1, XM + 1, f))
+    return bloco.removeSplitter(), furos
+
+
+def obj(doc, nome, shape, cor, pl):
+    o = doc.getObject(nome) or doc.addObject("Part::Feature", nome)
+    final = pl.multiply(shape.Placement)      # junta a posição própria da forma com a da caixa
+    shape = shape.copy(); shape.Placement = App.Placement()
+    o.Shape = shape
+    o.Placement = final
+    if App.GuiUp:
+        o.ViewObject.ShapeColor = cor
+    return o
+
+
+def build(doc):
+    P = planilha(doc)
+    casa = doc.getObject("Part__Feature011")
+    T = casa.getGlobalPlacement().multiply(G0.inverse()) if casa else App.Placement()
+    # o motor vai do lado onde está a ponta sextavada do pinhão (o pinhão entra pelos dois lados)
+    kd = doc.getObject("Part__Feature019")
+    if kd is not None:
+        ponta = kd.getGlobalPlacement().multiply(K0.inverse()).multVec(PONTA_PINHAO)
+        if T.inverse().multVec(ponta).x < EIXO_PINO_X:
+            T = T.multiply(App.Placement(App.Vector(), App.Rotation(App.Vector(0, 1, 0), 180),
+                                         App.Vector(EIXO_PINO_X, 0, EIXO.z)))
+    esp, furos = espacador(P)
+    pecas = {
+        "Acoplador_Motor": (acoplador(P), (0.93, 0.93, 0.92)),
+        "Espacador_Motor": (esp, (0.36, 0.80, 0.74)),
+    }
+    if os.path.exists(STEP_MOTOR):       # modelo do motor é só referência (não vem no repositório)
+        pecas["Ref_Motor_28BYJ48"] = (motor_shape(P), (0.75, 0.76, 0.78))
+    else:
+        print("Motor_Foco: sem %s, o motor de referência não foi desenhado" % STEP_MOTOR)
+    for nome, (s, cor) in pecas.items():
+        obj(doc, nome, s, cor, T)
+    esq = doc.getObject("Part__Feature020")      # manípulo esquerdo original sai
+    if esq is not None and App.GuiUp:
+        esq.ViewObject.Visibility = False
+    doc.recompute()
+    return P, pecas, furos
+
+
+doc = App.ActiveDocument or App.newDocument("Suporte_Microscopio_Prateleira")
+P, PECAS, FUROS = build(doc)
+print("Motor_Foco: furos dos insertos na lateral da caixa em (y, z) =",
+      ", ".join("(%.1f, %.1f)" % (f.y, f.z) for f in FUROS))

@@ -1,0 +1,44 @@
+CAIXA DO CONTROLE DO FOCO (ESP32-S3 YD + ULN2003 + 2 botões 8×8 com trava)
+=========================================================================
+
+Fica parafusada embaixo da prateleira, ao lado do grampo, com os botões virados para a frente.
+O cabo do 28BYJ-48 tem ~24 cm: deixe a caixa a menos de ~18 cm do motor.
+
+PEÇAS (já deitadas na posição de impressão)
+  VERDE_caixa_corpo.stl ........ 163 × 48 × 31,5 mm. Fundo na mesa (o fundo é o que encosta na tábua).
+  VERDE_caixa_tampa.stl ........ 135 × 48 × 25 mm. Face lisa na mesa.
+  BRANCO_tecla__imprimir_2.stl . 8 × 8 × 7 mm. IMPRIMIR 2. Face do dedo na mesa.
+
+CONFIGURAÇÃO
+  Corpo e tampa: 4 paredes, 20% de preenchimento, camada 0,2. Sem suporte:
+    os furos das teclas são em gota e os rasgos do USB e do cabo são abertos para cima.
+  Teclas: 100% de preenchimento, camada 0,12. Sem suporte.
+    Imprima as duas juntas ou com uma peça de sacrifício do lado: peça pequena sozinha derrete.
+    Se a camada de baixo sair com pé de elefante, passe uma lixa fina na borda.
+
+FERRAGENS
+  4 insertos M3 a quente: furo Ø4,0 × 6 no topo das 4 bossas do corpo.
+  4 parafusos M3 × 20 (os que você tem): passam pela tampa, pelo inserto e entram num furo Ø3,2 abaixo dele.
+  2 parafusos para madeira Ø4 × 16, cabeça chata: nas orelhas, escareadas.
+
+MONTAGEM
+  1. Botões: encaixe cada 8×8 no berço com o atuador para a frente e os terminais para trás.
+     A tecla entra por dentro: a aba Ø8 fica atrás da parede, e o encaixe de 3,1 × 2,1 entra
+     na ponta do atuador. Solde os fios nos terminais de trás antes de fechar.
+     Com a caixa embaixo da prateleira, o SOBE fica à esquerda e o DESCE à direita
+     (as setas gravadas na frente mostram).
+  2. ULN2003: entra nos 4 pinos das torres, com o conector branco do motor no meio da caixa.
+  3. ESP32-S3: deita com os pinos para baixo, entre as duas guias, os USB-C encostados na
+     parede da ponta. Os jumpers Dupont fêmea encaixam por baixo (sobram ~6 mm para a curva do fio).
+  4. O cabo do motor passa pelo rasgo da parede de trás. Os USB-C ficam abertos na ponta.
+  5. Feche a tampa. Os postes dela prendem os botões, a placa ULN e o módulo do ESP.
+
+LIGAÇÕES: ver firmware/README.md
+  IN1–IN4 → GPIO 4, 5, 6, 7.  SOBE → GPIO 15 e GND.  DESCE → GPIO 16 e GND.
+  ULN + → 5V, ULN − → GND.
+
+TECLA
+  O botão 8×8 tem 13,57 mm em repouso e 12,02 apertado (curso 1,55). O STEP do fabricante diz
+  13,0 e está errado. O berço foi posto pela altura real, então o botão não fica pré-apertado.
+  Em repouso a tecla sai 1,55 mm da parede; apertada até o fim, fica rente à parede.
+  Folga da tecla ao corpo do botão: 3,4 mm.

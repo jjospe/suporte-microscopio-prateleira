@@ -1,0 +1,258 @@
+# -*- coding: utf-8 -*-
+# Caixa_Controle.FCMacro
+# Caixa do foco motorizado: ESP32-S3 (YD), placa ULN2003 e 2 botões 8×8 de trava.
+# Fica parafusada embaixo da prateleira, com os botões virados para a frente.
+#
+# Peças:
+#   Caixa_Corpo   corpo; o fundo encosta na tábua (orelhas com furo escareado para parafuso de madeira)
+#   Caixa_Tampa   tampa de baixo, 4 × M3 × 8 em insertos no corpo; os postes dela prendem as placas
+#   Tecla_Sobe / Tecla_Desce   teclas dos botões
+#   MOD_*         placas e botões reais, só para conferir (não imprimir)
+#
+# Referencial = cavidade interna, na posição de impressão do corpo:
+#   X = comprimento (X+ = ponta do ESP com os USB-C), Y = profundidade (Y = 0 na face interna da
+#   parede da frente, onde ficam os botões), Z = altura (Z = 0 no fundo, que encosta na tábua).
+#   Montada embaixo da prateleira, a caixa fica de cabeça para baixo (gira 180° em volta de Y):
+#   quem olha de frente vê X+ à esquerda e Z+ para baixo.
+import os
+import FreeCAD as App
+import Part
+from FreeCAD import Vector as V
+
+try:
+    AQUI = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    AQUI = os.getcwd()
+BANC = os.path.normpath(os.path.join(AQUI, ".."))
+STEP_ESP = os.path.join(BANC, "ESP-32", "3D", "YD-ESP32-S3_CAD Model", "YD-ESP32-S3 v34.step")
+STEP_ULN = os.path.join(BANC, "uln2003-unipolar-stepper-driver-board-1.snapshot.3", "ULN2003 Stepper Driver.stp")
+STEP_BTN = os.path.join(BANC, "8x8-pushbutton", "8x8 Pushbutton.STEP")
+
+# ---------- casca ----------
+L, W, H = 131.2, 44.0, 29.0       # cavidade interna
+T = 2.0                           # paredes
+T_FUNDO, T_TAMPA = 2.5, 2.5
+R_V = 4.0                         # raio externo das arestas verticais
+LIP_T, LIP_H, LIP_GAP = 1.0, 2.0, 0.2
+
+# ---------- insertos M3 da tampa (iguais aos da cremalheira) ----------
+BOSS_D, INSERT_D, INSERT_DEP = 7.2, 4.0, 6.0
+LID_HOLE = 3.4
+SCREW_EXTRA = 13.0                # o M3 × 20 passa 17,5 da tampa: 6 no inserto + furo Ø3,2 abaixo
+BOSSES = [(3.4, 3.4), (L - 3.4, 3.4), (3.4, W - 3.4), (L - 3.4, W - 3.4)]
+
+# ---------- orelhas para a prateleira (parafuso de madeira 4,0, cabeça chata) ----------
+EAR_L, EAR_W, EAR_T = 14.0, 26.0, 5.0
+SCREW_D, CSK_D = 4.5, 9.0
+
+# ---------- botões 8×8 de trava + teclas ----------
+# Altura real 13,57 em repouso, 12,02 apertado (o STEP diz 13,0 e está errado).
+BTN_REAL_H, BTN_TRAVEL = 13.57, 13.57 - 12.02
+BTN_TIP_Y = 1.2                   # ponta do atuador: 1,2 mm para dentro da face interna da parede
+BTN_BASE_Y = BTN_TIP_Y + BTN_REAL_H
+BTN_ZC = 12.0
+BTN_SOBE_X, BTN_DESCE_X = 25.5, 11.5   # de frente (caixa invertida): SOBE à esquerda, DESCE à direita
+KEY = dict(stem_d=5.6, bore_d=6.0, fl_d=8.0, fl_t=1.0, boss=(5.0, 4.4), sock=(3.1, 2.1), sock_d=2.2,
+           dimple_d=11.0, dimple_dep=0.8)
+KEY_OUT = BTN_TRAVEL              # face da tecla 1,55 para fora da parede em repouso
+
+# ---------- ULN2003 (PCB 31 × 35, furos Ø2,76 em ±12,5 / ±15,5) ----------
+ULN_C = V(48.0, 22.0, 0)
+ULN_Z0 = 4.5                      # fundo da PCB (os terminais de baixo têm 3,65)
+ULN_PCB_T = 1.6
+ULN_HOLES = [(-12.5, -15.5), (12.5, -15.5), (-12.5, 15.5), (12.5, 15.5)]
+ULN_PEG_D = 2.5
+
+# ---------- ESP32-S3 YD (PCB 57,14 × 27,94 × 1,0; antena sobra 6,25; pinos 8,7 para baixo) ----------
+ESP_X0 = 73.25                    # borda da PCB do lado da antena
+ESP_C = V(ESP_X0 + 28.57, 22.0, 0)
+ESP_ZB = 22.5                     # fundo da PCB: jumper Dupont (2,5 + 14) + curva do fio embaixo
+ESP_PCB_T = 1.0
+ESP_CAN_TOP = ESP_ZB + 1.01 + 3.10
+USB_SLOT = dict(y0=9.6, y1=34.6, z0=ESP_ZB + 1.01 + 1.1 - 4.5)   # os 2 USB-C (plugue 12 × 6,5 + folga), aberto até a tampa
+
+# ---------- cabo do motor ----------
+CABO_SLOT = dict(x0=46.0, x1=56.0, z0=H - 8.0)       # na parede de trás, aberto até a tampa
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
+
+
+def cyl_z(x, y, z0, z1, d):
+    return Part.makeCylinder(d / 2, z1 - z0, V(x, y, z0))
+
+
+def cyl_y(x, z, y0, y1, d):
+    return Part.makeCylinder(d / 2, y1 - y0, V(x, y0, z), V(0, 1, 0))
+
+
+def rbox(x0, x1, y0, y1, z0, z1, r):
+    b = box(x0, x1, y0, y1, z0, z1)
+    return b.makeFillet(r, [e for e in b.Edges if abs(e.tangentAt(0).z) > 0.99]) if r > 0 else b
+
+
+def tear_y(x, z, y0, y1, d, cap):
+    """furo ao longo de Y que imprime sem ceder: círculo com a ponta de 45° para cima, cortada em `cap`"""
+    r = d / 2
+    k = r / 2 ** 0.5
+    ap = r * 2 ** 0.5
+    xc = k * (ap - cap) / (ap - k)
+    arc = Part.Arc(V(k, 0, k), V(0, 0, -r), V(-k, 0, k)).toShape()
+    top = Part.makePolygon([V(-k, 0, k), V(-xc, 0, cap), V(xc, 0, cap), V(k, 0, k)])
+    f = Part.Face(Part.Wire([arc] + top.Edges))
+    s = f.extrude(V(0, y1 - y0, 0))
+    s.translate(V(x, y0, z))
+    return s
+
+
+def seta(x, z, sobe, y_face, prof=0.5, lado=6.0):
+    """triângulo gravado na face da frente. Com a caixa invertida, 'para cima' é Z−"""
+    h = lado * 0.866
+    zt = z - h / 2 if sobe else z + h / 2      # ponta
+    zb = z + h / 2 if sobe else z - h / 2      # base
+    f = Part.Face(Part.makePolygon([V(x, y_face, zt), V(x - lado / 2, y_face, zb), V(x + lado / 2, y_face, zb), V(x, y_face, zt)]))
+    return f.extrude(V(0, prof, 0))
+
+
+def corpo():
+    outer = rbox(-T, L + T, -T, W + T, -T_FUNDO, H, R_V)
+    cav = rbox(0, L, 0, W, 0, H + 1, max(R_V - T, 0.5))
+    add, cut = [], []
+    # orelhas nas pontas, rentes à tábua
+    for xe0, xe1 in ((-T - EAR_L, -T + 1), (L + T - 1, L + T + EAR_L)):
+        add.append(rbox(xe0, xe1, W / 2 - EAR_W / 2, W / 2 + EAR_W / 2, -T_FUNDO, -T_FUNDO + EAR_T, 3.0))
+        xc = (xe0 + xe1) / 2 + (-0.5 if xe0 < 0 else 0.5)
+        cut.append(cyl_z(xc, W / 2, -T_FUNDO - 1, -T_FUNDO + EAR_T + 1, SCREW_D))
+        cut.append(Part.makeCone(SCREW_D / 2, CSK_D / 2 + 0.01, (CSK_D - SCREW_D) / 2 + 0.01,
+                                 V(xc, W / 2, -T_FUNDO + EAR_T - (CSK_D - SCREW_D) / 2)))
+    # bossas dos insertos
+    for (x, y) in BOSSES:
+        add.append(cyl_z(x, y, 0, H, BOSS_D))
+        cut.append(cyl_z(x, y, H - INSERT_DEP, H + 1, INSERT_D))
+        cut.append(cyl_z(x, y, H - INSERT_DEP - SCREW_EXTRA, H, 3.2))   # ponta do M3 × 20
+    # botões: furo em gota, concavidade, berço com batente traseiro
+    k = KEY
+    for xb in (BTN_SOBE_X, BTN_DESCE_X):
+        cut.append(tear_y(xb, BTN_ZC, -T - 1, 0.1, k["bore_d"], k["bore_d"] / 2 + 0.25))
+        rs = k["dimple_d"] / 2 / 0.6
+        cut.append(Part.makeSphere(rs, V(xb, -T - rs + k["dimple_dep"], BTN_ZC)))
+        by0, by1 = BTN_BASE_Y - 8.0, BTN_BASE_Y
+        for (x0, x1) in ((xb - 4.0 - 0.15 - 1.6, xb - 4.0 - 0.15), (xb + 4.0 + 0.15, xb + 4.0 + 0.15 + 1.6)):
+            add.append(box(x0, x1, by0, by1, 0, BTN_ZC + 4.0 - 1.0))
+        add.append(box(xb - 4.0, xb + 4.0, by0, by1, 0, BTN_ZC - 4.0))
+        add.append(box(xb - 2.2, xb + 2.2, by1, by1 + 2.4, 0, BTN_ZC + 4.0 - 1.0))
+        g = Part.Face(Part.makePolygon([V(xb - 2.2, by1 + 2.4, 0), V(xb - 2.2, by1 + 6.0, 0),
+                                        V(xb - 2.2, by1 + 2.4, BTN_ZC), V(xb - 2.2, by1 + 2.4, 0)]))
+        add.append(g.extrude(V(4.4, 0, 0)))
+        cut.append(seta(xb, BTN_ZC + 11.0, xb == BTN_SOBE_X, -T - 0.01))
+    # ULN2003: torres com pino passante nos 4 furos
+    for (hx, hy) in ULN_HOLES:
+        x, y = ULN_C.x + hx, ULN_C.y + hy
+        add.append(cyl_z(x, y, 0, ULN_Z0, 5.5))
+        add.append(cyl_z(x, y, ULN_Z0 - 0.01, ULN_Z0 + ULN_PCB_T + 0.6, ULN_PEG_D))
+    # ESP32: 2 apoios no meio da PCB (entre as fileiras de pinos), batente do lado da antena, guias laterais
+    for dx in (-18.0, 18.0):
+        add.append(box(ESP_C.x + dx - 4, ESP_C.x + dx + 4, ESP_C.y - 5, ESP_C.y + 5, 0, ESP_ZB))
+    add.append(box(ESP_X0 - 1.6, ESP_X0 - 0.3, ESP_C.y - 5, ESP_C.y + 5, 0, ESP_ZB + 0.5))
+    for yg in (ESP_C.y - 13.97 - 0.3 - 1.2, ESP_C.y + 13.97 + 0.3):
+        add.append(box(ESP_C.x - 4, ESP_C.x + 4, yg, yg + 1.2, 0, ESP_ZB + 0.6))
+    # USB-C e cabo do motor
+    cut.append(box(L - 1, L + T + 1, USB_SLOT["y0"], USB_SLOT["y1"], USB_SLOT["z0"], H + 1))
+    cut.append(box(CABO_SLOT["x0"], CABO_SLOT["x1"], W - 1, W + T + 1, CABO_SLOT["z0"], H + 1))
+    s = outer.cut(cav).fuse(add).cut(cut)
+    return s.removeSplitter()
+
+
+def tampa():
+    plate = rbox(-T, L + T, -T, W + T, H, H + T_TAMPA, R_V)
+    # aba de centragem por dentro das paredes, interrompida nas bossas e nos rasgos
+    aba = rbox(LIP_GAP, L - LIP_GAP, LIP_GAP, W - LIP_GAP, H - LIP_H, H + 0.01, max(R_V - T - LIP_GAP, 0.5))
+    aba = aba.cut(rbox(LIP_GAP + LIP_T, L - LIP_GAP - LIP_T, LIP_GAP + LIP_T, W - LIP_GAP - LIP_T, H - LIP_H - 1, H + 1, 0.5))
+    for (x, y) in BOSSES:
+        aba = aba.cut(cyl_z(x, y, 0, H + 1, BOSS_D + 1.0))
+    aba = aba.cut(box(L - 4, L + 1, USB_SLOT["y0"] - 1, USB_SLOT["y1"] + 1, 0, H + 1))
+    aba = aba.cut(box(CABO_SLOT["x0"] - 1, CABO_SLOT["x1"] + 1, W - 4, W + 1, 0, H + 1))
+    add = [aba]
+    # tampa fecha a parte de cima dos rasgos (USB e cabo) com dentes
+    add.append(box(CABO_SLOT["x0"] + 0.2, CABO_SLOT["x1"] - 0.2, W + 0.2, W + T, H - 3.0, H + 0.01))
+    # postes: botões, ESP (sobre a blindagem do módulo), ULN (2 tubos nos furos de trás)
+    for xb in (BTN_SOBE_X, BTN_DESCE_X):
+        add.append(box(xb - 3.0, xb + 3.0, BTN_BASE_Y - 7.0, BTN_BASE_Y - 1.0, BTN_ZC + 4.0 + 0.2, H + 0.01))
+    add.append(box(80.0, 90.0, ESP_C.y - 4, ESP_C.y + 4, ESP_CAN_TOP + 0.2, H + 0.01))
+    lcut = []
+    for (hx, hy) in ULN_HOLES:
+        x, y = ULN_C.x + hx, ULN_C.y + hy
+        add.append(cyl_z(x, y, ULN_Z0 + ULN_PCB_T + 0.2, H + 0.01, 4.6))
+        lcut.append(cyl_z(x, y, ULN_Z0, ULN_Z0 + ULN_PCB_T + 1.2, 3.0))
+    for (x, y) in BOSSES:
+        lcut.append(cyl_z(x, y, H - 1, H + T_TAMPA + 1, LID_HOLE))
+    return plate.fuse(add).cut(lcut).removeSplitter()
+
+
+def tecla(xb):
+    k = KEY
+    y_face = -T - KEY_OUT
+    yf0 = 0.2                                   # aba da tecla: 0,2 para dentro da face interna da parede
+    yf1 = yf0 + k["fl_t"]                       # = BTN_TIP_Y: a ponta do atuador encosta aqui
+    stem = cyl_y(xb, BTN_ZC, y_face, yf0 + 0.01, k["stem_d"])
+    stem = stem.makeFillet(0.6, [e for e in stem.Edges if abs(e.BoundBox.YMin - y_face) < 1e-6 and abs(e.BoundBox.YMax - y_face) < 1e-6])
+    flange = cyl_y(xb, BTN_ZC, yf0, yf1, k["fl_d"])
+    bw, bh = k["boss"]
+    bossk = box(xb - bw / 2, xb + bw / 2, yf1 - 0.01, BTN_TIP_Y + k["sock_d"], BTN_ZC - bh / 2, BTN_ZC + bh / 2)
+    key = stem.fuse([flange, bossk])
+    sw, sh = k["sock"]
+    key = key.cut(box(xb - sw / 2, xb + sw / 2, BTN_TIP_Y, BTN_TIP_Y + k["sock_d"] + 0.1, BTN_ZC - sh / 2, BTN_ZC + sh / 2))
+    return key.removeSplitter()
+
+
+def modulos():
+    # modelos das placas e dos botões são só referência (não vêm no repositório): pula o que faltar
+    m = {}
+    falta = [p for p in (STEP_ESP, STEP_ULN, STEP_BTN) if not os.path.exists(p)]
+    for p in falta:
+        print("Caixa_Controle: sem %s, referência não desenhada" % p)
+    if STEP_ESP not in falta:
+        e = Part.makeCompound(Part.read(STEP_ESP).Solids)
+        e.transformShape(App.Matrix(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0))     # x→X, z→−Y, y→Z
+        e.translate(V(ESP_C.x, ESP_C.y, ESP_ZB + 1.01))
+        m["MOD_ESP32_S3"] = e
+    if STEP_ULN not in falta:
+        u = Part.makeCompound(Part.read(STEP_ULN).Solids)
+        u.translate(V(ULN_C.x, ULN_C.y, ULN_Z0))
+        m["MOD_ULN2003"] = u
+    for nome, xb in (("MOD_Botao_Sobe", BTN_SOBE_X), ("MOD_Botao_Desce", BTN_DESCE_X)):
+        if STEP_BTN in falta:
+            break
+        b = Part.read(STEP_BTN)
+        b.transformShape(App.Matrix(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0))  # atuador para Y−
+        b.translate(V(xb, BTN_BASE_Y, BTN_ZC))
+        m[nome] = b
+    return m
+
+
+def obj(doc, nome, shape, cor, transp=0):
+    o = doc.getObject(nome) or doc.addObject("Part::Feature", nome)
+    o.Shape = shape
+    if App.GuiUp:
+        o.ViewObject.ShapeColor = cor
+        o.ViewObject.Transparency = transp
+    return o
+
+
+def build(doc):
+    obj(doc, "Caixa_Corpo", corpo(), (0.36, 0.80, 0.74))
+    obj(doc, "Caixa_Tampa", tampa(), (0.36, 0.80, 0.74), 60)
+    obj(doc, "Tecla_Sobe", tecla(BTN_SOBE_X), (0.93, 0.93, 0.92))
+    obj(doc, "Tecla_Desce", tecla(BTN_DESCE_X), (0.93, 0.93, 0.92))
+    for n, s in modulos().items():
+        obj(doc, n, s, (0.25, 0.27, 0.30))
+    doc.recompute()
+
+
+NOME_DOC = "Caixa_Controle_Foco"
+doc = App.listDocuments().get(NOME_DOC)
+if doc is None:
+    arq = os.path.join(AQUI, NOME_DOC + ".FCStd")
+    doc = App.openDocument(arq) if os.path.exists(arq) else App.newDocument(NOME_DOC)
+build(doc)

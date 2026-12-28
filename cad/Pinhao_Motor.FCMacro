@@ -1,0 +1,98 @@
+# -*- coding: utf-8 -*-
+# Pinhao_Motor.FCMacro
+# Pinhão de peça única para o foco motorizado: os dentes e o munhão são os do pinhão original
+# ("Pinion Right Knob", Ujang Karnadi, CC BY-NC 4.0); o manípulo direito e a ponta sextavada saem.
+# No lugar do sextavado vem o cubo do acoplador, com o furo em D do eixo do 28BYJ-48 direto nele.
+# Some a folga do sextavado (acoplador × pinhão), que somava com a do furo em D.
+#
+# Montagem: entra pelo lado do motor (o munhão direito passa pelo furo da caixa); o cubo Ø15
+# encosta na lateral da caixa e o eixo do motor segura a peça do outro lado. Usa o mesmo
+# espaçador verde. O manípulo direito não volta: girar na mão forçaria a redução do motor.
+#
+# Usa as medidas do Motor_Foco.FCMacro (mesma pasta). Cria "Pinhao_Motor" no documento ativo.
+import os
+import math
+import FreeCAD as App
+import Part
+
+try:
+    AQUI = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    AQUI = os.getcwd()
+
+# funções e medidas do Motor_Foco, sem rodar o build() dele
+_src = open(os.path.join(AQUI, "Motor_Foco.FCMacro")).read()
+_src = _src.split("\ndoc = App.ActiveDocument")[0]
+exec(_src)
+
+# ---------- medidas do pinhão original (no arquivo salvo) ----------
+EIXO_FURO = App.Vector(0, 117.741, -32.500)      # centro do furo da caixa (medido)
+EIXO_KNOB = App.Vector(0, 117.842, -32.611)      # centro do pinhão no arquivo (0,15 fora do furo)
+X_MUNHAO_DIR = -20.0                              # fim do munhão direito (a lateral da caixa é x = -20,2)
+X_DENTES_FIM = 10.0                               # dentes de x = -10 a 10; depois vinha o sextavado
+FURO_AXIAL_D = 3.0                                # furo axial cego do original: vira maciço
+
+# ---------- encaixe do eixo do motor ----------
+FOLGAS = {"JUSTO": 0.05, "MEDIO": 0.12}           # folga no diâmetro e nos chanfros do furo em D
+FUNDO_D = 1.0                                     # a ponta do eixo fica 1 mm antes do fundo do furo
+
+
+def pinhao_motor(P, folga, knob_shape):
+    XM = FACE_X + P["motor_afastamento"]                  # face das orelhas do motor
+    x_fim = XM - P["ressalto_prof"] - 0.5                 # fim do cubo (igual ao acoplador)
+    c = EIXO_FURO
+    # dentes + munhão do original, centrados no furo da caixa
+    k = knob_shape.copy()
+    k.translate(EIXO_FURO - EIXO_KNOB)
+    faixa = Part.makeBox(X_DENTES_FIM - X_MUNHAO_DIR, 40, 40, App.Vector(X_MUNHAO_DIR, c.y - 20, c.z - 20))
+    k = k.common(faixa)
+    k = k.fuse(cil_x(FURO_AXIAL_D / 2 + 0.2, -11.0, X_DENTES_FIM, c))     # fecha o furo axial
+    # munhão esquerdo (onde ficava o sextavado) e cubo fora da caixa
+    corpo = k.fuse([cil_x(BOSS_R, X_DENTES_FIM - 0.01, BOSS_X1, c),
+                    cil_x(P["cubo_d"] / 2, BOSS_X1, x_fim, c)])
+    corpo = corpo.makeFillet(0.6, [e for e in corpo.Edges
+                                   if abs(e.BoundBox.XMin - x_fim) < 1e-6 and abs(e.BoundBox.XMax - x_fim) < 1e-6
+                                   and hasattr(e.Curve, "Radius") and abs(e.Curve.Radius - P["cubo_d"] / 2) < 1e-3])
+    # furo em D, com fundo
+    u, w = direcoes(P["motor_theta"])
+    x_ponta = XM - MOTOR_PONTA
+    x_d0 = x_ponta - FUNDO_D
+    d = cil_x((P["eixo_d"] + folga) / 2, x_d0, x_fim + 1, c)
+    meia = (P["eixo_chato"] + folga) / 2
+    tira = Part.makeBox(x_fim + 1 - x_d0, 2 * meia, 20, App.Vector(x_d0, -meia, -10))
+    tira.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), math.degrees(math.atan2(u.z, u.y)))
+    tira.translate(App.Vector(0, c.y, c.z))
+    x_ch = x_ponta + MOTOR_CHANFRO                        # depois dos chanfros o eixo é redondo
+    d = d.common(tira.fuse(Part.makeBox(x_fim + 2 - x_ch, 40, 40, App.Vector(x_ch, c.y - 20, c.z - 20))))
+    # chanfro de entrada no furo (ajuda a achar os chanfros do eixo)
+    ent = Part.makeCone((P["eixo_d"] + folga) / 2, (P["eixo_d"] + folga) / 2 + 0.6, 0.6,
+                        App.Vector(x_fim - 0.6, c.y, c.z), App.Vector(1, 0, 0))
+    return corpo.cut(d.fuse(ent)).removeSplitter()
+
+
+def build_pinhao(doc):
+    P = planilha(doc)
+    knob = doc.getObject("Part__Feature019")
+    ks = knob.Shape.copy()
+    ks.Placement = K0                         # pinhão na posição padrão (a do arquivo salvo)
+    # mesma posição do acoplador já montado (já considera a caixa virada); senão, a da caixa
+    acop = doc.getObject("Acoplador_Motor")
+    casa = doc.getObject("Part__Feature011")
+    if acop is not None:
+        T = acop.Placement
+    else:
+        T = casa.getGlobalPlacement().multiply(G0.inverse()) if casa else App.Placement()
+    out = {}
+    for nome, f in FOLGAS.items():
+        out[nome] = pinhao_motor(P, f, ks)
+    o = obj(doc, "Pinhao_Motor", out["MEDIO"], (0.93, 0.93, 0.92), T)
+    for n in ("Part__Feature019", "Acoplador_Motor"):
+        x = doc.getObject(n)
+        if x is not None and App.GuiUp:
+            x.ViewObject.Visibility = False
+    doc.recompute()
+    return out, T
+
+
+if __name__ == "__main__" or App.GuiUp:
+    PINHOES, _T = build_pinhao(App.ActiveDocument)
